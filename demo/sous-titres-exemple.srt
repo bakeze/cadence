@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:04,900
+Bienvenue dans Cadence, votre studio de sous-titres local.
+
+2
+00:00:04,900 --> 00:00:13,700
+Importez une vidéo, générez les sous-titres en quelques secondes, puis choisissez la police, la couleur et les effets.
+
+3
+00:00:13,700 --> 00:00:19,200
+Quand tout vous plaît, exportez votre vidéo avec les sous-titres incrustés.
+
+4
+00:00:19,200 --> 00:00:22,500
+Simple, rapide et entièrement privé.

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="Choisissez l'outil à ouvrir : Cadence, le studio de sous-titres, ou YouTube Automate, la programmation des Shorts.">
+  <title>Cadence — Choix de l'outil</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #171717;
+      --glow: #262626;
+      --card: #1c1c1c;
+      --card-hover: #242424;
+      --line: #2f2f2f;
+      --text: #ededed;
+      --muted: #a3a3a3;
+      --faint: #767676;
+      --primary: #605dff;
+      --youtube: #ef3c3c;
+      --ok: #22c55e;
+      --radius: 18px;
+      --ui: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      font-family: var(--ui);
+      color: var(--text);
+      background:
+        radial-gradient(900px 480px at 20% -10%, rgba(96, 93, 255, 0.18), transparent 70%),
+        radial-gradient(760px 420px at 85% 0%, rgba(239, 60, 60, 0.12), transparent 70%),
+        var(--bg);
+    }
+
+    main { width: 100%; max-width: 860px; }
+
+    header { text-align: center; margin-bottom: 40px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    h1 {
+      margin: 18px 0 10px;
+      font-size: clamp(28px, 5vw, 40px);
+      letter-spacing: -0.02em;
+    }
+
+    header p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      color: inherit;
+      text-decoration: none;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .card:hover, .card:focus-visible {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: var(--accent, var(--primary));
+      outline: none;
+    }
+
+    .card:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--primary)) 35%, transparent); }
+
+    .card[aria-disabled="true"] {
+      opacity: 0.6;
+      pointer-events: none;
+      transform: none;
+    }
+
+    .icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent);
+    }
+
+    .icon svg { width: 28px; height: 28px; }
+
+    .card h2 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+
+    .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+    .meta {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--faint);
+    }
+
+    .state { display: inline-flex; align-items: center; gap: 7px; }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--faint);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
+    }
+
+    .state[data-state="online"] .dot { background: var(--ok); }
+    .state[data-state="offline"] .dot { background: var(--youtube); }
+
+    kbd {
+      font-family: inherit;
+      font-size: 11px;
+      padding: 2px 7px;
+      border: 1px solid var(--line);
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--faint);
+      line-height: 1.7;
+    }
+
+    footer code {
+      color: var(--muted);
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+      .card:hover, .card:focus-visible { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="eyebrow">Studio local</span>
+      <h1>Que voulez-vous ouvrir&nbsp;?</h1>
+      <p>Tout tourne déjà sur votre machine. Fermez la fenêtre noire pour arrêter les services.</p>
+    </header>
+
+    <div class="cards">
+      <a class="card" id="card-cadence" href="/" style="--accent: var(--primary)">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+            <path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/>
+          </svg>
+        </span>
+        <h2>Cadence</h2>
+        <p>Importer une vidéo, générer les sous-titres animés, régler le style et exporter.</p>
+        <span class="meta">
+          <span class="state" id="state-cadence" data-state="unknown"><span class="dot"></span><span class="label">Vérification…</span></span>
+          <kbd>1</kbd>
+        </span>
+      </a>
+
+      <a class="card" id="card-clips" href="/clips.html" style="--accent: #22c55e">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <path d="m16 9 5-3v12l-5-3"/>
+          </svg>
+        </span>
+        <h2>Clips viraux</h2>
+        <p>Coller un lien, laisser l'IA repérer les meilleurs passages, les découper en Shorts sous-titrés et les programmer.</p>
+        <span class="meta">
+          <span class="state" id="state-clips" data-state="unknown"><span class="dot"></span><span class="label">Vérification…</span></span>
+          <kbd>2</kbd>
+        </span>
+      </a>
+
+      <a class="card" id="card-youtube" href="#" style="--accent: var(--youtube)">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="2.5" y="5" width="19" height="14" rx="4"/>
+            <path d="M10.5 9.2v5.6L15.3 12l-4.8-2.8Z" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <h2>YouTube Automate</h2>
+        <p>Préparer la file des Shorts, choisir les titres et programmer les publications.</p>
+        <span class="meta">
+          <span class="state" id="state-youtube" data-state="unknown"><span class="dot"></span><span class="label">Vérification…</span></span>
+          <kbd>3</kbd>
+        </span>
+      </a>
+    </div>
+
+    <footer>
+      <div>Cadence <code id="url-cadence"></code> &middot; YouTube Automate <code id="url-youtube">—</code></div>
+      <div>Revenez à cette page avec <code id="url-hub"></code></div>
+    </footer>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+
+    // On n'accepte qu'une adresse locale : le paramètre vient du lanceur,
+    // mais rien n'empêche quelqu'un de bricoler l'URL.
+    function localUrl(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(value);
+        const local = url.hostname === "127.0.0.1" || url.hostname === "localhost" || url.hostname === "[::1]";
+        return url.protocol === "http:" && local ? url.origin : "";
+      } catch {
+        return "";
+      }
+    }
+
+    const youtubeUrl = localUrl(params.get("yt"));
+    const cardYoutube = document.getElementById("card-youtube");
+    const stateYoutube = document.getElementById("state-youtube");
+
+    document.getElementById("url-cadence").textContent = location.origin;
+    document.getElementById("url-hub").textContent = location.origin + "/hub.html";
+
+    function setState(element, state, label) {
+      element.dataset.state = state;
+      element.querySelector(".label").textContent = label;
+    }
+
+    if (youtubeUrl) {
+      cardYoutube.href = youtubeUrl;
+      document.getElementById("url-youtube").textContent = youtubeUrl;
+    } else {
+      cardYoutube.setAttribute("aria-disabled", "true");
+      cardYoutube.removeAttribute("href");
+      const note = (params.get("ytNote") || "service non démarré").slice(0, 120);
+      setState(stateYoutube, "offline", note);
+    }
+
+    fetch("/api/health", { cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error("health");
+        return response.json();
+      })
+      .then((health) => {
+        const version = health.version ? " · v" + health.version : "";
+        setState(document.getElementById("state-cadence"), "online", "En ligne" + version);
+        // L'atelier de clips est servi par Cadence : même serveur, même état.
+        setState(
+          document.getElementById("state-clips"),
+          health.whisper ? "online" : "offline",
+          health.whisper ? "Prêt" : "Transcription indisponible",
+        );
+      })
+      .catch(() => {
+        setState(document.getElementById("state-cadence"), "offline", "Injoignable");
+        setState(document.getElementById("state-clips"), "offline", "Injoignable");
+      });
+
+    if (youtubeUrl) {
+      // Autre port, donc autre origine : une requête opaque suffit à savoir
+      // si le serveur répond.
+      fetch(youtubeUrl, { mode: "no-cors", cache: "no-store" })
+        .then(() => setState(stateYoutube, "online", "En ligne"))
+        .catch(() => setState(stateYoutube, "offline", "Injoignable"));
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.key === "1") document.getElementById("card-cadence").click();
+      if (event.key === "2") document.getElementById("card-clips").click();
+      if (event.key === "3" && youtubeUrl) cardYoutube.click();
+    });
+  </script>
+</body>
+</html>

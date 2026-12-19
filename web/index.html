@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="Cadence, studio local de sous-titres : importez une vidéo, générez des sous-titres animés et exportez-la avec votre style.">
+  <title>Cadence — Studio de sous-titres</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4L19 12 8 5.3Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15.5v2A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5"/><path d="M4 16.5v1A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-1"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3 13.7 8.3 19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="M19 15.5 19.8 18l2.2.8-2.2.8-.8 2.4-.8-2.4-2.2-.8 2.2-.8.8-2.5Z"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.2a1.8 1.8 0 0 0 1.8 1.8h5.8a1.8 1.8 0 0 0 1.8-1.8L17.5 7M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 6.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.4 5.5 12 5.5 21.2 12 21.2 12 17.6 18.5 12 18.5 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m4 4 16 16M9.5 6.2A9.8 9.8 0 0 1 12 5.5c5.6 0 9.2 6.5 9.2 6.5a16 16 0 0 1-2.4 3.2M6.3 7.8A16.4 16.4 0 0 0 2.8 12S6.4 18.5 12 18.5c1 0 1.9-.2 2.7-.5"/><path d="M10.2 10.2a2.7 2.7 0 0 0 3.6 3.6"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h3.5L13 19V5L7.5 9H4Z"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5M19 7a7 7 0 0 1 0 10"/></symbol>
+    <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M4 9v6h3.5L13 19V5L7.5 9H4Z"/><path d="m16.5 9.5 5 5M21.5 9.5l-5 5"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></symbol>
+    <symbol id="i-minimize" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20V3.5Z"/><path d="M13 3.5V9h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="2.2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="m4 20 10.5-10.5M13 6.5 15.5 9M16 3l.8 2.2L19 6l-2.2.8L16 9l-.8-2.2L13 6l2.2-.8L16 3ZM8 4l.6 1.4L10 6l-1.4.6L8 8l-.6-1.4L6 6l1.4-.6L8 4Z"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 6V4.5h14V6M12 4.5V20M8.5 20h7"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3 3-2.5 4 4"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.2M12 16.2v.3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 5.3"/><path d="M20 5v6h-6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="m8 7.5 11 10M19 6.5l-11 10"/></symbol>
+    <symbol id="i-captions" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h1.4a4.3 4.3 0 0 0 4.3-4.3c0-3.7-3.8-6.7-8.5-6.7Z"/><circle cx="8" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="8.6" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-aa" viewBox="0 0 24 24"><path d="M2.8 18 6.6 7.2 10.4 18M4 14.6h5.2M14 18l3.4-9.6L20.8 18M15 14.9h4.8"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h16"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></symbol>
+    <symbol id="i-canvas" viewBox="0 0 24 24"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10h-5"/><path d="M8 5 4 9l4 4"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 9H9a5 5 0 0 0 0 10h5"/><path d="m16 5 4 4-4 4"/></symbol>
+    <symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M18 6v12L9 12l9-6Z" fill="currentColor" stroke="none"/><rect x="5" y="5.4" width="2.2" height="13.2" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="M6 6v12l9-6-9-6Z" fill="currentColor" stroke="none"/><rect x="16.8" y="5.4" width="2.2" height="13.2" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M10.5 8v5M8 10.5h5M15 15l5 5"/></symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M8 10.5h5M15 15l5 5"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21m-3 0v3m-3-3v2"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 3 5 13.5h5.5L10 21l8.5-10.5H13L13.5 3Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 5 3 3v2H7v-2l3-3-1-5ZM12 13v8"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.3M12 17v.3"/></symbol>
+  </svg>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-glow ambient-glow-a"></div>
+    <div class="ambient-glow ambient-glow-b"></div>
+    <div class="ambient-grid"></div>
+    <div class="ambient-noise"></div>
+  </div>
+
+  <!-- ============================== TOPBAR ============================== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="brand" id="brandBtn" type="button" aria-label="Retour à l'accueil">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span class="brand-word">cadence</span>
+        <svg class="ic brand-caret"><use href="#i-chevron-down"></use></svg>
+      </button>
+      <button class="top-link" id="newProjectBtn" type="button">
+        <svg class="ic"><use href="#i-plus"></use></svg><span>Nouvelle vidéo</span>
+      </button>
+      <div class="engine-pill" id="enginePill" title="État du moteur local">
+        <svg class="ic"><use href="#i-key"></use></svg>
+        <span id="engineLabel">Moteur local</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <span class="crumb" id="projectCrumb">Nouveau projet</span>
+      <span class="save-status" id="saveStatus" hidden><span></span>Enregistré</span>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="history-group">
+        <button class="icon-btn" id="undoBtn" type="button" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled>
+          <svg class="ic"><use href="#i-undo"></use></svg>
+        </button>
+        <button class="icon-btn" id="redoBtn" type="button" aria-label="Rétablir" title="Rétablir (Ctrl+Y)" disabled>
+          <svg class="ic"><use href="#i-redo"></use></svg>
+        </button>
+      </div>
+      <button class="btn amber" id="generateBtn" type="button">
+        <svg class="ic"><use href="#i-bolt"></use></svg>
+        <span>Générer</span>
+      </button>
+      <button class="btn primary" id="exportBtn" type="button" aria-label="Exporter la vidéo" disabled>
+        <svg class="ic"><use href="#i-download"></use></svg>
+        <span>Exporter</span>
+        <kbd>Ctrl E</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main class="app">
+    <!-- ============================== HOME ============================== -->
+    <section class="home-view" id="homeView">
+      <div class="home-inner">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Studio local · sous-titres par IA</div>
+          <h1 class="hero-title">Vos vidéos.<br>Vos mots.<br><em>Votre style.</em></h1>
+          <p class="hero-lead">Importez une vidéo, laissez l’IA écrire les sous-titres, puis façonnez chaque détail. Le tout sur votre ordinateur, sans compte et sans cloud.</p>
+          <div class="hero-badges">
+            <span class="hero-badge"><svg class="ic"><use href="#i-lock"></use></svg>100 % local</span>
+            <span class="hero-badge"><svg class="ic"><use href="#i-sparkles"></use></svg>Whisper intégré</span>
+            <span class="hero-badge"><svg class="ic"><use href="#i-film"></use></svg>Export MP4</span>
+          </div>
+          <div class="hero-foot">
+            <div class="hero-foot-line"></div>
+            <p>De l’audio brut au sous-titre animé,<br><strong>en quelques minutes.</strong></p>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="upload-aura"></div>
+          <div class="upload-card" id="dropzone" role="button" tabindex="0" aria-label="Importer une vidéo depuis votre ordinateur">
+            <div class="upload-topline"><span>NOUVEAU PROJET</span><span class="upload-limit">4 Go max</span></div>
+            <div class="upload-icon"><svg class="ic"><use href="#i-film"></use></svg><span class="upload-plus">+</span></div>
+            <h2>Déposez votre vidéo</h2>
+            <p class="upload-sub">ou <span class="fake-link">parcourez vos fichiers</span></p>
+            <div class="upload-formats">
+              <span>MP4</span><span>MOV</span><span>MKV</span><span>WEBM</span><span>AVI</span>
+            </div>
+            <div class="upload-cta">Importer une vidéo <svg class="ic"><use href="#i-arrow-right"></use></svg></div>
+          </div>
+          <div class="float-card float-card-a">
+            <span class="float-swatch"></span>
+            <span><strong>Mot actif surligné</strong><small>Style AutoSubtitles</small></span>
+          </div>
+          <div class="float-card float-card-b">
+            <span class="float-aa">Aa</span>
+            <span><strong>Lilita One · 86</strong><small>Sous-titre live</small></span>
+          </div>
+          <div class="float-note"><svg class="ic"><use href="#i-lock"></use></svg>Vos fichiers ne quittent pas cet ordinateur.</div>
+        </div>
+      </div>
+
+      <div class="recent-wrap" id="recentSection" hidden>
+        <div class="section-heading">
+          <div>
+            <span class="kicker">Reprendre</span>
+            <h2>Vos projets récents</h2>
+          </div>
+          <p>Chaque projet est sauvegardé localement, prêt à être rouvert.</p>
+        </div>
+        <div class="recent-grid" id="recentGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============================== STUDIO ============================== -->
+    <section class="studio" id="studioView" hidden>
+      <!-- ----- colonne centrale : scène + timeline ----- -->
+      <div class="editor">
+        <div class="stage-area">
+          <div class="stage-topline">
+            <span class="soft-chip" id="stageEffectChip">Original</span>
+            <button class="icon-text active" id="toggleSubsBtn" type="button" aria-pressed="true">
+              <svg class="ic"><use href="#i-eye"></use></svg><span>Sous-titres</span>
+            </button>
+            <button class="icon-text" id="fullscreenBtn" type="button" aria-label="Plein écran">
+              <svg class="ic"><use href="#i-maximize"></use></svg><span>Plein écran</span>
+            </button>
+          </div>
+
+          <div class="stage-shell" id="stageShell">
+            <div class="stage" id="stage">
+              <video id="video" playsinline preload="metadata"></video>
+              <img class="stage-poster" id="stagePoster" alt="" draggable="false">
+              <div class="subtitle-layer" id="subtitleLayer" hidden>
+                <div class="subtitle-selection" id="subtitleSelection" aria-label="Calque de sous-titres sélectionné">
+                  <button class="subtitle-resize-handle nw" type="button" aria-label="Redimensionner le texte"></button>
+                  <button class="subtitle-resize-handle ne" type="button" aria-label="Redimensionner le texte"></button>
+                  <button class="subtitle-resize-handle sw" type="button" aria-label="Redimensionner le texte"></button>
+                  <button class="subtitle-resize-handle se" type="button" aria-label="Redimensionner le texte"></button>
+                  <span class="subtitle-text" id="subtitleText"></span>
+                  <div class="subtitle-floating-toolbar" id="subtitleFloatingToolbar" aria-label="Outils du calque">
+                    <div class="overlay-size-control">
+                      <button type="button" id="overlaySizeDown" aria-label="Réduire la taille">−</button>
+                      <output id="overlaySizeValue">86</output>
+                      <button type="button" id="overlaySizeUp" aria-label="Augmenter la taille">+</button>
+                    </div>
+                    <div class="overlay-font-picker">
+                      <button class="overlay-font-button" type="button" id="overlayFontButton" title="Choisir la police" aria-haspopup="listbox" aria-expanded="false">
+                        <span>Lilita One</span><svg class="ic"><use href="#i-chevron-down"></use></svg>
+                      </button>
+                      <div class="overlay-font-menu" id="overlayFontMenu" role="listbox" aria-label="Police des sous-titres" hidden></div>
+                    </div>
+                    <button class="overlay-tool-button overlay-color-button" type="button" id="overlayColorButton" aria-label="Modifier la couleur du texte"><span></span></button>
+                    <button class="overlay-tool-button overlay-icon-only" type="button" id="overlayPinButton" aria-label="Replacer en bas" title="Replacer en bas">
+                      <svg class="ic"><use href="#i-pin"></use></svg>
+                    </button>
+                    <span class="overlay-toolbar-divider"></span>
+                    <button class="overlay-tool-button" type="button" id="overlayStylesButton">
+                      <svg class="ic"><use href="#i-palette"></use></svg>Styles
+                    </button>
+                    <button class="overlay-tool-button" type="button" id="overlayAnimateButton">
+                      <svg class="ic"><use href="#i-music"></use></svg>Animer
+                    </button>
+                    <span class="overlay-toolbar-divider"></span>
+                    <button class="overlay-tool-button overlay-icon-only overlay-more-button" type="button" id="overlayMoreButton" aria-label="Plus d’options">
+                      <svg class="ic"><use href="#i-more"></use></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <button class="big-play" id="bigPlay" type="button" aria-label="Lecture">
+                <svg class="ic"><use href="#i-play"></use></svg>
+              </button>
+              <div class="video-loader" id="videoLoader"><span class="spinner"></span><span>Chargement de la vidéo…</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ----- timeline ----- -->
+        <div class="timeline-dock">
+          <div class="timeline-wrap">
+            <div class="timeline-ticks" id="timelineTicks"></div>
+            <div class="timeline" id="timeline">
+              <img class="waveform" id="waveformImg" alt="" draggable="false">
+              <div class="timeline-lines"></div>
+              <div class="timeline-cues" id="timelineCues"></div>
+              <div class="playhead" id="playhead"><span></span></div>
+            </div>
+            <div class="timeline-tools">
+              <span class="timeline-count" id="timelineCount">0 sous-titre</span>
+              <button class="icon-btn small" id="zoomOutBtn" type="button" aria-label="Dézoomer la timeline">
+                <svg class="ic"><use href="#i-zoom-out"></use></svg>
+              </button>
+              <button class="icon-btn small" id="zoomInBtn" type="button" aria-label="Zoomer la timeline">
+                <svg class="ic"><use href="#i-zoom-in"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <input class="seek" id="seekBar" type="range" min="0" max="100" step="0.01" value="0" aria-label="Position de lecture">
+
+          <div class="transport">
+            <div class="transport-left">
+              <button class="player-btn" id="muteBtn" type="button" aria-label="Couper le son">
+                <svg class="ic"><use href="#i-volume"></use></svg>
+              </button>
+              <input class="volume" id="volumeBar" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+            </div>
+
+            <div class="transport-center">
+              <button class="player-btn" id="prevCueBtn" type="button" aria-label="Sous-titre précédent">
+                <svg class="ic"><use href="#i-skip-back"></use></svg>
+              </button>
+              <button class="play-round" id="playBtn" type="button" aria-label="Lecture">
+                <svg class="ic"><use href="#i-play"></use></svg>
+              </button>
+              <button class="player-btn" id="nextCueBtn" type="button" aria-label="Sous-titre suivant">
+                <svg class="ic"><use href="#i-skip-forward"></use></svg>
+              </button>
+              <div class="player-time"><span id="currentTime">0:00.0</span><span class="time-sep">/</span><span id="totalTime">0:00.0</span></div>
+            </div>
+
+            <div class="transport-right">
+              <button class="speed-btn" id="speedBtn" type="button" title="Vitesse de lecture">1x</button>
+              <button class="player-btn" id="shortcutsBtn" type="button" aria-label="Raccourcis clavier" title="Raccourcis clavier">
+                <svg class="ic"><use href="#i-keyboard"></use></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ----- panneau latéral ----- -->
+      <aside class="dock" id="dock">
+        <div class="dock-head">
+          <h2 id="dockTitle">Styles</h2>
+          <span class="dock-meta" id="dockMeta"></span>
+        </div>
+
+        <div class="dock-body">
+          <!-- SOUS-TITRES -->
+          <section class="dock-panel" data-panel="subtitles" hidden>
+            <div class="dock-toolbar">
+              <button class="btn small ghost" id="importSrtBtn" type="button">
+                <svg class="ic"><use href="#i-upload"></use></svg><span>Importer SRT</span>
+              </button>
+              <a class="btn small ghost" id="downloadSrtBtn" href="#" download>
+                <svg class="ic"><use href="#i-download"></use></svg><span>SRT</span>
+              </a>
+              <button class="btn small accent" id="addCueBtn" type="button">
+                <svg class="ic"><use href="#i-plus"></use></svg><span>Ajouter</span>
+              </button>
+              <span class="count-badge" id="cueCountBadge">0</span>
+            </div>
+
+            <div class="cue-search" id="cueSearchWrap" hidden>
+              <svg class="ic"><use href="#i-search"></use></svg>
+              <input id="cueSearch" type="search" placeholder="Rechercher dans les sous-titres…" autocomplete="off">
+            </div>
+
+            <div class="cue-empty" id="cueEmpty">
+              <div class="empty-art"><span></span><span></span><span></span><svg class="ic"><use href="#i-sparkles"></use></svg></div>
+              <h3>Aucun sous-titre pour le moment</h3>
+              <p>Générez-les automatiquement depuis l’audio, importez un SRT ou écrivez-les à la main.</p>
+              <div class="empty-actions">
+                <button class="btn small accent" id="emptyGenerateBtn" type="button"><svg class="ic"><use href="#i-sparkles"></use></svg>Générer avec l’IA</button>
+                <button class="btn small ghost" id="emptyAddBtn" type="button"><svg class="ic"><use href="#i-plus"></use></svg>Ajouter manuellement</button>
+              </div>
+            </div>
+
+            <div class="cue-list" id="cueList"></div>
+          </section>
+
+          <!-- STYLES -->
+          <section class="dock-panel" data-panel="styles">
+            <div class="section-label"><span>Styles de sous-titres</span><span class="control-meta" id="presetState">AutoSubtitles</span></div>
+            <div class="preset-grid" id="presetGrid"></div>
+            <p class="dock-hint">Chaque style règle la police, les couleurs, le contour et la surbrillance du mot prononcé. Ajustez ensuite le détail dans les onglets Police, Mise en page et Fond.</p>
+          </section>
+
+          <!-- IA -->
+          <section class="dock-panel" data-panel="ai" hidden>
+            <div class="section-label"><span>Transcription</span><span class="soft-chip" id="transcribeBadge">Whisper</span></div>
+
+            <div class="field">
+              <label for="languageSelect">Langue parlée</label>
+              <div class="select-wrap">
+                <select id="languageSelect"></select>
+                <svg class="ic"><use href="#i-chevron-down"></use></svg>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Précision</span>
+              <div class="model-toggle" id="modelToggle">
+                <button type="button" data-model="base" class="active">
+                  <strong>Rapide</strong><span>Base</span>
+                </button>
+                <button type="button" data-model="small">
+                  <strong>Précis</strong><span>Small</span>
+                </button>
+              </div>
+            </div>
+
+            <button class="btn accent full" id="aiGenerateBtn" type="button">
+              <svg class="ic"><use href="#i-sparkles"></use></svg>
+              <span>Générer les sous-titres</span>
+            </button>
+
+            <div class="job-card" id="transcribeJob" role="status" aria-live="polite" hidden>
+              <div class="job-row">
+                <span class="spinner"></span>
+                <span id="transcribeMessage">Préparation…</span>
+                <strong id="transcribePercent">0 %</strong>
+              </div>
+              <div class="progress"><span id="transcribeProgressFill"></span></div>
+            </div>
+
+            <div class="job-error" id="transcribeError" hidden>
+              <svg class="ic"><use href="#i-alert"></use></svg>
+              <span id="transcribeErrorText"></span>
+            </div>
+
+            <p class="transcribe-meta" id="transcribeMeta">Modèle local · aucune donnée envoyée.</p>
+
+            <div class="divider"></div>
+
+            <div class="section-label"><span>Découpage des mots</span><span class="control-meta">Comme AutoSubtitles</span></div>
+            <div class="control">
+              <div class="control-head"><label for="maxWordsRange">Mots affichés</label><output class="control-value" id="maxWordsOutput">3</output></div>
+              <input class="range" id="maxWordsRange" type="range" min="1" max="20" step="1" value="3">
+            </div>
+            <p class="dock-hint">Les sous-titres apparaissent mot par mot, au rythme de la voix. Whisper fournit le minutage précis ; un SRT importé est estimé.</p>
+
+            <div class="rail-note">
+              <svg class="ic"><use href="#i-lock"></use></svg>
+              <p><strong>Confidentiel par design.</strong> La transcription s’exécute sur votre processeur. Vos vidéos restent dans le dossier de l’application.</p>
+            </div>
+          </section>
+
+          <!-- ANIMATION -->
+          <section class="dock-panel" data-panel="animate" hidden>
+            <div class="section-label"><span>Animation des mots</span><span class="control-meta" id="animationState">Pop</span></div>
+            <div class="animation-grid" id="animationGrid"></div>
+            <p class="dock-hint">L’animation s’applique au mot prononcé, dans l’aperçu comme dans la vidéo exportée.</p>
+
+            <div class="divider"></div>
+
+            <div class="control word-highlight-control">
+              <div class="word-highlight-copy">
+                <label class="check-control" for="wordHighlightInput">
+                  <input id="wordHighlightInput" type="checkbox" checked>
+                  <span class="check-control-box" aria-hidden="true"></span>
+                  <span>Surbrillance du mot actif</span>
+                </label>
+                <span class="control-meta">Karaoké automatique</span>
+              </div>
+            </div>
+
+            <div class="control">
+              <span class="control-label">Type de surbrillance</span>
+              <div class="segmented" id="highlightModeSeg">
+                <button type="button" data-mode="box" class="active">Bloc</button>
+                <button type="button" data-mode="color">Couleur</button>
+                <button type="button" data-mode="none">Aucune</button>
+              </div>
+            </div>
+
+            <div class="control inline-color-control">
+              <label class="mini-color-pick" title="Couleur de surbrillance">
+                <span class="color-fill" id="highlightColorFill"></span>
+                <input id="highlightColorInput" type="color" value="#ed3d5b" aria-label="Couleur de surbrillance">
+              </label>
+              <span class="mini-color-label">Couleur de surbrillance</span>
+            </div>
+
+            <div class="control inline-color-control">
+              <label class="mini-color-pick" title="Couleur du mot surligné">
+                <span class="color-fill" id="highlightTextFill"></span>
+                <input id="highlightTextInput" type="color" value="#ffffff" aria-label="Couleur du mot surligné">
+              </label>
+              <span class="mini-color-label">Texte du mot surligné</span>
+            </div>
+          </section>
+
+          <!-- POLICE -->
+          <section class="dock-panel" data-panel="font" hidden>
+            <div class="control">
+              <div class="control-head"><label for="fontSelect">Police</label><span class="control-meta" id="fontKind">Display · signature</span></div>
+              <div class="font-picker">
+                <div class="font-preview" id="fontPreview">Aa</div>
+                <div class="select-wrap">
+                  <select id="fontSelect"></select>
+                  <svg class="ic"><use href="#i-chevron-down"></use></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="control">
+              <div class="control-head"><label for="sizeRange">Taille</label><output class="control-value" id="sizeOutput">86 px</output></div>
+              <input class="range" id="sizeRange" type="range" min="24" max="280" step="1" value="86">
+            </div>
+
+            <div class="control">
+              <div class="control-head"><label>Couleur du texte</label><span class="control-value" id="colorHex">#FFFFFF</span></div>
+              <div class="color-line">
+                <label class="color-pick" title="Choisir une couleur">
+                  <span class="color-fill" id="colorFill"></span>
+                  <input id="colorInput" type="color" value="#ffffff">
+                </label>
+                <div class="swatches" id="textSwatches"></div>
+              </div>
+            </div>
+
+            <div class="control">
+              <span class="control-label">Mise en forme</span>
+              <div class="format-row">
+                <button class="format-btn" id="boldBtn" type="button" aria-label="Gras" aria-pressed="false"><strong>B</strong></button>
+                <button class="format-btn" id="italicBtn" type="button" aria-label="Italique" aria-pressed="false"><em>I</em></button>
+                <button class="format-btn uppercase-btn" id="uppercaseBtn" type="button" aria-label="Majuscules" aria-pressed="true">AA</button>
+                <div class="spacing-control">
+                  <label for="spacingRange">Interlettrage</label>
+                  <input class="range" id="spacingRange" type="range" min="-2" max="10" step="0.5" value="0">
+                  <output class="control-value" id="spacingOutput">0</output>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-grid">
+              <div class="control">
+                <div class="control-head"><label for="outlineRange">Contour</label><output class="control-value" id="outlineOutput">7 px</output></div>
+                <input class="range" id="outlineRange" type="range" min="0" max="16" step="0.5" value="7">
+              </div>
+              <div class="control">
+                <div class="control-head"><label for="shadowRange">Ombre</label><output class="control-value" id="shadowOutput">3 px</output></div>
+                <input class="range" id="shadowRange" type="range" min="0" max="10" step="0.5" value="3">
+              </div>
+            </div>
+
+            <div class="control inline-color-control">
+              <label class="mini-color-pick" title="Couleur du contour">
+                <span class="color-fill" id="outlineColorFill"></span>
+                <input id="outlineColorInput" type="color" value="#000000">
+              </label>
+              <span class="mini-color-label">Couleur du contour</span>
+            </div>
+
+            <div class="control inline-color-control">
+              <label class="mini-color-pick" title="Couleur des mots mis en valeur">
+                <span class="color-fill" id="emphasisColorFill"></span>
+                <input id="emphasisColorInput" type="color" value="#f186ac" aria-label="Couleur des mots mis en valeur">
+              </label>
+              <span class="mini-color-label">Mots mis en valeur</span>
+            </div>
+
+            <p class="emphasis-help">
+              Dans le texte d’un sous-titre : <code>*mot*</code> colore le mot,
+              <code>**mot**</code> l’agrandit, <code>_mot_</code> le passe en serif italique coloré.
+              Les marqueurs n’apparaissent ni dans l’aperçu ni dans la vidéo.
+            </p>
+
+            <div class="control">
+              <div class="control-head"><label for="glowRange">Lueur néon</label><output class="control-value" id="glowOutput">0</output></div>
+              <input class="range" id="glowRange" type="range" min="0" max="20" step="0.5" value="0">
+            </div>
+          </section>
+
+          <!-- MISE EN PAGE -->
+          <section class="dock-panel" data-panel="layout" hidden>
+            <div class="control">
+              <span class="control-label">Position</span>
+              <div class="segmented" id="positionSeg">
+                <button type="button" data-position="top"><span class="align-icon top"></span>Haut</button>
+                <button type="button" data-position="center"><span class="align-icon center"></span>Milieu</button>
+                <button type="button" data-position="bottom" class="active"><span class="align-icon bottom"></span>Bas</button>
+                <button type="button" data-position="free"><span class="align-icon free"></span>Libre</button>
+              </div>
+            </div>
+
+            <div class="control">
+              <div class="control-head"><label for="marginRange">Marge verticale</label><output class="control-value" id="marginOutput">170 px</output></div>
+              <input class="range" id="marginRange" type="range" min="0" max="600" step="1" value="170">
+            </div>
+
+            <div class="control">
+              <div class="control-head"><label for="maxWidthRange">Largeur du bloc</label><output class="control-value" id="maxWidthOutput">86 %</output></div>
+              <input class="range" id="maxWidthRange" type="range" min="30" max="100" step="1" value="86">
+            </div>
+
+            <p class="live-edit-hint">Glissez le texte sur la vidéo pour le déplacer. Double-cliquez pour le modifier en direct, utilisez les poignées pour la taille.</p>
+
+            <div class="divider"></div>
+
+            <div class="section-label"><span>Projet</span><span class="control-meta" id="projectTitle">Vidéo sans titre</span></div>
+            <div class="media-card">
+              <div class="media-poster">
+                <img id="mediaThumb" alt="Aperçu de la vidéo">
+                <div class="poster-shade"></div>
+                <span class="poster-badge" id="mediaResolution">—</span>
+                <button class="poster-play" id="posterPlay" type="button" aria-label="Lire la vidéo">
+                  <svg class="ic"><use href="#i-play"></use></svg>
+                </button>
+              </div>
+              <div class="media-caption">
+                <span class="media-name" id="mediaName">—</span>
+                <span class="media-details" id="mediaDetails">—</span>
+              </div>
+            </div>
+            <div class="media-stats">
+              <div><span>Durée</span><strong id="statDuration">—</strong></div>
+              <div><span>Image</span><strong id="statResolution">—</strong></div>
+              <div><span>Sous-titres</span><strong id="statCues">0</strong></div>
+            </div>
+            <button class="btn ghost full" id="changeVideoBtn" type="button">
+              <svg class="ic"><use href="#i-film"></use></svg>Importer une autre vidéo
+            </button>
+          </section>
+
+          <!-- FOND -->
+          <section class="dock-panel" data-panel="background" hidden>
+            <div class="control">
+              <div class="control-head"><label for="backgroundRange">Fond du sous-titre</label><output class="control-value" id="backgroundOutput">Aucun</output></div>
+              <div class="bg-row">
+                <label class="mini-color-pick" title="Couleur du fond">
+                  <span class="color-fill" id="bgColorFill"></span>
+                  <input id="bgColorInput" type="color" value="#000000">
+                </label>
+                <input class="range" id="backgroundRange" type="range" min="0" max="95" step="1" value="0">
+              </div>
+            </div>
+            <p class="dock-hint">Un fond opaque remplace le contour : idéal pour les styles « Karaoké » et « Corporate ».</p>
+
+            <div class="divider"></div>
+
+            <div class="section-label"><span>Effets d’image</span><span class="control-meta">Aperçu indicatif</span></div>
+            <div class="effect-grid" id="effectGrid"></div>
+          </section>
+
+          <!-- CANVAS / EXPORT -->
+          <section class="dock-panel" data-panel="canvas" hidden>
+            <div class="control">
+              <span class="control-label">Qualité d’export</span>
+              <div class="quality-toggle" id="qualityToggle">
+                <button type="button" data-quality="fast">Rapide</button>
+                <button type="button" data-quality="balanced" class="active">Équilibré</button>
+                <button type="button" data-quality="high">Haute</button>
+                <button type="button" data-quality="max">Maximale</button>
+              </div>
+            </div>
+
+            <div class="export-summary">
+              <div class="summary-row"><span>Résolution</span><strong id="summaryResolution">—</strong></div>
+              <div class="summary-row"><span>Effet</span><strong id="summaryEffect">Original</strong></div>
+              <div class="summary-row"><span>Sous-titres</span><strong id="summaryCues">0</strong></div>
+              <div class="summary-row"><span>Durée</span><strong id="summaryDuration">—</strong></div>
+              <button class="btn primary full" id="exportPanelBtn" type="button">
+                <svg class="ic"><use href="#i-download"></use></svg>Exporter la vidéo
+              </button>
+            </div>
+
+            <div class="tip-card">
+              <svg class="ic"><use href="#i-wand"></use></svg>
+              <p>Le rendu final est encodé par FFmpeg. Les polices du studio sont livrées avec l’application : la vidéo exportée est identique à l’aperçu.</p>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- ----- rail d’onglets ----- -->
+      <nav class="dock-rail" id="dockRail" aria-label="Panneaux d’édition">
+        <button type="button" data-panel="subtitles"><svg class="ic"><use href="#i-type"></use></svg><span>Sous-titres</span></button>
+        <button type="button" data-panel="styles" class="active"><svg class="ic"><use href="#i-palette"></use></svg><span>Styles</span></button>
+        <button type="button" data-panel="ai"><svg class="ic"><use href="#i-sparkles"></use></svg><span>IA</span></button>
+        <button type="button" data-panel="animate"><svg class="ic"><use href="#i-wand"></use></svg><span>Animer</span></button>
+        <button type="button" data-panel="font"><svg class="ic"><use href="#i-aa"></use></svg><span>Police</span></button>
+        <button type="button" data-panel="layout"><svg class="ic"><use href="#i-layout"></use></svg><span>Mise en page</span></button>
+        <button type="button" data-panel="background"><svg class="ic"><use href="#i-square"></use></svg><span>Fond</span></button>
+        <button type="button" data-panel="canvas"><svg class="ic"><use href="#i-canvas"></use></svg><span>Export</span></button>
+      </nav>
+    </section>
+  </main>
+
+  <button class="help-fab" id="helpBtn" type="button">
+    <svg class="ic"><use href="#i-help"></use></svg><span>Aide</span>
+  </button>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+  <!-- ============================== EXPORT MODAL ============================== -->
+  <dialog class="modal" id="exportDialog">
+    <div class="modal-card export-modal-card">
+      <div class="modal-top">
+        <div>
+          <span class="modal-kicker">Export vidéo</span>
+          <h2>Votre vidéo, prête à partir.</h2>
+        </div>
+        <button class="icon-btn" id="closeExportBtn" type="button" aria-label="Fermer">
+          <svg class="ic"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="export-setup" id="exportSetup">
+        <div class="export-preview">
+          <img id="exportThumb" alt="">
+          <div class="export-subtitle-preview" id="exportSubtitlePreview">Votre style, en mouvement.</div>
+          <span class="export-preview-badge">MP4</span>
+        </div>
+        <div class="export-options">
+          <div class="summary-list">
+            <div><span>Format</span><strong>MP4 · H.264</strong></div>
+            <div><span>Définition</span><strong>identique à la source</strong></div>
+            <div><span>Résolution</span><strong id="exportResolution">—</strong></div>
+            <div><span>Effet</span><strong id="exportEffect">Original</strong></div>
+            <div><span>Sous-titres</span><strong id="exportCueCount">0</strong></div>
+            <div><span>Durée</span><strong id="exportDuration">—</strong></div>
+          </div>
+          <div class="field">
+            <span class="field-label">Qualité d’encodage</span>
+            <div class="quality-toggle" id="exportQualityToggle">
+              <button type="button" data-quality="fast">Rapide</button>
+              <button type="button" data-quality="balanced" class="active">Équilibré</button>
+              <button type="button" data-quality="high">Haute</button>
+              <button type="button" data-quality="max">Maximale</button>
+            </div>
+          </div>
+          <div class="inline-warning" id="exportNoCues" hidden>
+            <svg class="ic"><use href="#i-alert"></use></svg>
+            <span>Aucun sous-titre : la vidéo sera exportée avec l’effet uniquement.</span>
+          </div>
+          <div class="last-export" id="lastExportRow" hidden>
+            <div>
+              <span>Dernier export</span>
+              <strong id="lastExportName">—</strong>
+            </div>
+            <a class="btn small ghost" id="lastExportLink" href="#" download>
+              <svg class="ic"><use href="#i-download"></use></svg>Télécharger
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-progress" id="exportProgress" hidden>
+        <div class="progress-ring" id="exportRing" style="--value:0">
+          <span id="exportPercent">0%</span>
+        </div>
+        <div class="export-progress-copy">
+          <span class="modal-kicker">Rendu en cours</span>
+          <h3 id="exportMessage">Préparation du rendu…</h3>
+          <p>FFmpeg applique votre style et encode la vidéo. Cela peut prendre quelques minutes selon la durée.</p>
+          <div class="progress"><span id="exportProgressFill"></span></div>
+          <span class="export-progress-note" id="exportProgressNote">Ne fermez pas cette fenêtre.</span>
+        </div>
+      </div>
+
+      <div class="export-success" id="exportSuccess" hidden>
+        <div class="success-icon"><svg class="ic"><use href="#i-check"></use></svg></div>
+        <span class="modal-kicker">Terminé</span>
+        <h3>Votre vidéo est prête.</h3>
+        <p id="exportSuccessMeta">—</p>
+        <div class="success-actions">
+          <a class="btn primary" id="downloadExportBtn" href="#" download>
+            <svg class="ic"><use href="#i-download"></use></svg>Télécharger la vidéo
+          </a>
+          <button class="btn ghost" id="exportAgainBtn" type="button">Exporter une autre version</button>
+        </div>
+      </div>
+
+      <div class="modal-actions" id="exportActions">
+        <button class="btn ghost" id="cancelExportBtn" type="button">Annuler</button>
+        <button class="btn primary" id="startExportBtn" type="button">
+          <svg class="ic"><use href="#i-download"></use></svg>Exporter la vidéo
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================== CONFIRM MODAL ============================== -->
+  <dialog class="modal confirm-modal" id="confirmDialog">
+    <div class="confirm-card">
+      <div class="confirm-icon"><svg class="ic"><use href="#i-alert"></use></svg></div>
+      <h3 id="confirmTitle">Confirmer</h3>
+      <p id="confirmText">Cette action est irréversible.</p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="confirmCancelBtn" type="button">Annuler</button>
+        <button class="btn danger" id="confirmOkBtn" type="button">Confirmer</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================== IMPORT OVERLAY ============================== -->
+  <div class="import-overlay" id="importOverlay" hidden>
+    <div class="import-card">
+      <button class="icon-btn import-close" id="importCancelBtn" type="button" aria-label="Annuler l’import">
+        <svg class="ic"><use href="#i-x"></use></svg>
+      </button>
+      <div class="import-icon"><svg class="ic"><use href="#i-film"></use></svg></div>
+      <span class="modal-kicker">Import en cours</span>
+      <h3 id="importName">Votre vidéo</h3>
+      <p id="importMessage">Transfert du fichier…</p>
+      <div class="progress"><span id="importProgressFill"></span></div>
+      <div class="import-footer"><span id="importPercent">0 %</span><span><svg class="ic"><use href="#i-lock"></use></svg>100 % local</span></div>
+    </div>
+  </div>
+
+  <div class="drag-overlay" id="dragOverlay" hidden>
+    <div class="drag-frame">
+      <div class="drag-icon"><svg class="ic"><use href="#i-upload"></use></svg></div>
+      <h2>Déposez pour importer</h2>
+      <p>MP4, MOV, MKV, WEBM, AVI · 4 Go max</p>
+    </div>
+  </div>
+
+  <input id="fileInput" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm,video/x-msvideo,.mp4,.mov,.mkv,.webm,.avi,.m4v,.mpeg,.mpg" hidden>
+  <input id="srtInput" type="file" accept=".srt,.vtt,text/plain" hidden>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

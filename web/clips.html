@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="Transformez une vidéo longue en plusieurs Shorts sous-titrés, et programmez leur publication.">
+  <title>Cadence — Clips viraux</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/clips.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <path d="m16 9 5-3v12l-5-3"></path>
+      </svg>
+      <div>
+        <strong>Clips viraux</strong>
+        <span>Cadence</span>
+      </div>
+    </div>
+    <nav>
+      <button class="ghost" id="btn-settings" type="button" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        Réglages
+      </button>
+      <a class="ghost" href="/hub.html">Accueil</a>
+      <a class="ghost" href="/">Éditeur de sous-titres</a>
+    </nav>
+  </div>
+
+  <header class="intro">
+    <h1>Une vidéo longue, plusieurs Shorts.</h1>
+    <p>
+      Collez le lien d'une vidéo : Cadence la transcrit, repère les passages qui
+      ont le plus de chances de marcher, les découpe au format vertical avec le
+      visage suivi et les sous-titres animés, puis vous propose de les programmer
+      sur votre chaîne. Tout se passe sur votre machine.
+    </p>
+  </header>
+
+  <!-- ============================================================== réglages -->
+  <section class="step" id="settings" hidden>
+    <header>
+      <span class="num" aria-hidden="true">·</span>
+      <h2>Réglages
+        <small>Enregistrés dans <code id="settings-path">data/settings.json</code>, sur cette machine uniquement.</small>
+      </h2>
+    </header>
+    <div class="body">
+      <div class="field">
+        <label for="apikey">Clé d'API Anthropic <span class="hint">— pour « Affiner avec l'IA »</span></label>
+        <div class="urlrow">
+          <input type="password" id="apikey" placeholder="sk-ant-…"
+                 autocomplete="off" spellcheck="false" aria-describedby="apikey-state">
+          <button class="primary" id="btn-key-save" type="button">Enregistrer</button>
+          <button class="ghost" id="btn-key-clear" type="button">Effacer</button>
+        </div>
+        <span class="hint" id="apikey-state">Aucune clé enregistrée.</span>
+        <span class="hint">
+          La clé s'obtient sur
+          <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>
+          — un compte <b>Console</b> avec des crédits, distinct d'un abonnement Claude Pro ou Max.
+          Elle ne sert qu'à l'affinage des clips, et n'est envoyée qu'à l'API d'Anthropic
+          quand vous cliquez vous-même sur le bouton.
+        </span>
+      </div>
+
+      <div class="note" id="note-settings" hidden></div>
+    </div>
+  </section>
+
+  <!-- =============================================================== étape 1 -->
+  <section class="step active" id="step1">
+    <header>
+      <span class="num">1</span>
+      <h2>La vidéo à découper
+        <small>Un lien YouTube, Vimeo, Twitch… ou un fichier de votre disque.</small>
+      </h2>
+    </header>
+    <div class="body">
+      <div class="urlrow">
+        <input type="url" id="url" placeholder="https://www.youtube.com/watch?v=…"
+               autocomplete="off" spellcheck="false" aria-label="Lien de la vidéo">
+        <button class="primary" id="btn-probe" type="button">Vérifier le lien</button>
+        <button class="primary" id="btn-fetch" type="button" hidden>Récupérer cette vidéo</button>
+      </div>
+
+      <div class="preview" id="link-preview" hidden></div>
+
+      <p class="hint" style="margin:16px 0 0;font-size:13px;color:var(--faint)">
+        Ou bien
+        <label class="mini" style="cursor:pointer">
+          choisir un fichier
+          <input type="file" id="file" accept="video/*" hidden>
+        </label>
+        déjà présent sur votre disque.
+      </p>
+
+      <div class="progress" id="prog1" data-note="note1" hidden>
+        <div class="bar"><i></i></div>
+        <div class="label"><span class="what">…</span><b>0 %</b></div>
+      </div>
+
+      <div class="note" id="note1" hidden></div>
+    </div>
+  </section>
+
+  <!-- =============================================================== étape 2 -->
+  <section class="step locked" id="step2" hidden>
+    <header>
+      <span class="num">2</span>
+      <h2>Ce que vous cherchez
+        <small>Cadence note chaque passage sur l'accroche, le rythme, la valeur et le sujet.</small>
+      </h2>
+    </header>
+    <div class="body">
+      <div class="field">
+        <label>Durée des clips</label>
+        <div class="chips" id="presets"></div>
+      </div>
+
+      <div class="grid-fields" style="margin-top:22px">
+        <div class="field">
+          <label for="limit">Nombre de passages à proposer · <b id="limit-value">8</b></label>
+          <input type="range" id="limit" min="1" max="20" value="8" step="1">
+        </div>
+        <div class="field">
+          <label for="keywords">Angle recherché <span class="hint">(facultatif)</span></label>
+          <input type="text" id="keywords" placeholder="argent, erreur, motivation…"
+                 autocomplete="off" maxlength="120">
+          <span class="hint">Les passages qui parlent de ça remontent dans le classement.</span>
+        </div>
+      </div>
+
+      <div class="grid-fields" id="transcribe-fields" style="margin-top:22px">
+        <div class="field">
+          <label for="language">Langue parlée</label>
+          <select id="language"></select>
+        </div>
+        <div class="field">
+          <label for="model">Précision de la transcription</label>
+          <select id="model"></select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="btn-analyze" type="button">Trouver les moments forts</button>
+      </div>
+
+      <div class="progress" id="prog2" data-note="note2" hidden>
+        <div class="bar"><i></i></div>
+        <div class="label"><span class="what">…</span><b>0 %</b></div>
+      </div>
+
+      <div class="note" id="note2" hidden></div>
+    </div>
+  </section>
+
+  <!-- =============================================================== étape 3 -->
+  <section class="step locked" id="step3" hidden>
+    <header>
+      <span class="num">3</span>
+      <h2>Les passages retenus
+        <small>Décochez ce qui ne vous plaît pas, corrigez les titres, puis lancez la découpe.</small>
+      </h2>
+    </header>
+
+    <div class="results-head">
+      <span class="count" id="moment-count"></span>
+      <button class="mini" id="btn-pick-all" type="button">Tout cocher / décocher</button>
+      <button class="mini" id="btn-refine" type="button">Affiner avec l'IA</button>
+    </div>
+    <p class="hint" id="refine-why"
+       style="margin:-8px 22px 14px;font-size:12px;color:var(--faint)"></p>
+
+    <div class="moments" id="moments"></div>
+
+    <div class="scrub" id="scrub" hidden>
+      <video controls preload="metadata" playsinline></video>
+      <p></p>
+    </div>
+
+    <div class="body" style="border-top:1px solid var(--line-soft)">
+      <div class="field">
+        <label>Format vertical</label>
+        <div class="chips" id="modes"></div>
+        <span class="hint">
+          Le suivi du visage recadre en 9:16 et panoramique pour garder la personne
+          qui parle dans le cadre. Le fond flou garde l'image entière : utile pour
+          un partage d'écran ou un plan large.
+        </span>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="btn-build" type="button">Créer les clips</button>
+        <span class="spacer"></span>
+      </div>
+
+      <div class="progress" id="prog3" data-note="note3" hidden>
+        <div class="bar"><i></i></div>
+        <div class="label"><span class="what">…</span><b>0 %</b></div>
+      </div>
+
+      <div class="note" id="note3" hidden></div>
+    </div>
+  </section>
+
+  <!-- =============================================================== étape 4 -->
+  <section class="step locked" id="step4" hidden>
+    <header>
+      <span class="num">4</span>
+      <h2>Programmer la publication
+        <small>Les clips partent dans la file de YouTube Automate, aux dates que vous choisissez.</small>
+      </h2>
+    </header>
+    <div class="body">
+      <div class="clips" id="clips"></div>
+
+      <div class="player" id="player" hidden>
+        <div class="head">
+          <h3></h3>
+          <span class="state"></span>
+          <button class="ghost close" type="button">Fermer</button>
+        </div>
+        <video controls preload="metadata" playsinline></video>
+      </div>
+
+      <div class="service" style="margin:22px 0 18px">
+        <span class="dot" id="yt-dot"></span>
+        <span id="yt-text">Vérification…</span>
+        <a class="mini" id="yt-open" href="http://127.0.0.1:8787" target="_blank" rel="noopener">
+          Ouvrir YouTube Automate
+        </a>
+      </div>
+
+      <div class="sched">
+        <div class="field">
+          <label for="start-date">Première publication</label>
+          <input type="date" id="start-date">
+        </div>
+        <div class="field">
+          <label for="start-time">Heure</label>
+          <input type="time" id="start-time" value="08:30">
+        </div>
+        <div class="field">
+          <label for="per-day">Clips par jour</label>
+          <input type="number" id="per-day" min="1" max="10" value="1">
+        </div>
+        <div class="field">
+          <label for="interval">Tous les … jours</label>
+          <input type="number" id="interval" min="1" max="30" value="1">
+        </div>
+      </div>
+
+      <p class="rhythm" id="rhythm"></p>
+
+      <div class="actions">
+        <button class="primary red" id="btn-send" type="button">Programmer sur YouTube</button>
+        <span class="spacer"></span>
+        <span class="hint">
+          Les sous-titres sont incrustés au moment de l'envoi, clip par clip.
+        </span>
+      </div>
+
+      <div class="progress" id="prog4" data-note="note4" hidden>
+        <div class="bar"><i></i></div>
+        <div class="label"><span class="what">…</span><b>0 %</b></div>
+      </div>
+
+      <div class="plan" id="plan" hidden></div>
+      <div class="note" id="note4" hidden></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/clips.js"></script>
+</body>
+</html>

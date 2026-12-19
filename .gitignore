@@ -1,0 +1,12 @@
+.tmp/
+data/
+__pycache__/
+*.pyc
+.venv/
+.env
+*.log
+
+# lanceur compilé (régénéré par : python build-exe.py)
+.build/
+.cadence/
+Cadence.exe
