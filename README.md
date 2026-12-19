@@ -89,12 +89,22 @@ Fabriquez l’installeur une fois :
 python build-installer.py
 ```
 
-`.build\Cadence-Installeur.exe` (environ 11 Mo) est alors **le seul fichier à
+`.build\Cadence-Installeur.exe` (environ 12 Mo) est alors **le seul fichier à
 envoyer**. Celui ou celle qui le reçoit double-clique dessus : Python, FFmpeg,
 les bibliothèques et le modèle de transcription s’installent tout seuls dans son
-profil, puis Cadence s’ouvre. Aucun droit administrateur n’est demandé. Les
-détails — taille des téléchargements, avertissement SmartScreen, mises à jour —
-sont dans [`docs/INSTALLEUR.md`](docs/INSTALLEUR.md).
+profil, puis Cadence s’ouvre. Aucun droit administrateur n’est demandé.
+
+Ensuite, plus rien à renvoyer : chaque démarrage vérifie si une version plus
+récente a été publiée et propose la mise à jour, qui ne pèse que le code
+(2,6 Mo). Pour publier :
+
+```powershell
+python release.py 1.2.0
+```
+
+Pousser du code ne déclenche rien — seule une release le fait. Les détails
+— taille des téléchargements, avertissement SmartScreen, publication des
+versions — sont dans [`docs/INSTALLEUR.md`](docs/INSTALLEUR.md).
 
 ### Sur cette machine, pour développer
 
@@ -440,9 +450,13 @@ huggingface-cli download Systran/faster-whisper-base --local-dir models/faster-w
 ## Développement
 
 ```text
+VERSION                version courante : source unique, comparée aux releases
 Cadence.exe            lanceur à double-cliquer (+ dossier .cadence)
 launcher.py            source du lanceur : démarre Cadence + YouTube Automate
 build-exe.py           fabrique Cadence.exe
+installer/             installeur autonome à envoyer (Python + FFmpeg + mise à jour)
+build-installer.py     fabrique Cadence-Installeur.exe
+release.py             publie une version : tag, release GitHub, mise à jour des postes
 app.py                 API Flask, transcription, génération ASS, rendu FFmpeg
 config.py              réglages persistants (clé d'API) dans data/settings.json
 encoder.py             détection de l'encodeur matériel (Quick Sync, NVENC, AMF)

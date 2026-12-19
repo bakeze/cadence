@@ -107,7 +107,70 @@ l'installeur cherche de lui-même le premier port libre, elle sert rarement.
 
 ## Mettre à jour les destinataires
 
-Refabriquez l'exe et renvoyez-le. À l'ouverture, il reconnaît l'installation
-existante, remplace le code et garde tout le reste : les projets dans
-`app\data\`, la clé d'API, l'interpréteur, FFmpeg et le modèle ne sont pas
-retéléchargés. Une mise à jour prend quelques secondes.
+Vous n'avez rien à leur renvoyer. À chaque démarrage, Cadence regarde si une
+version plus récente a été **publiée** sur
+[github.com/bakeze/cadence](https://github.com/bakeze/cadence) et la propose :
+
+```
+  [4/7] Mise a jour
+        Version installee : 1.1.0
+        Version publiee   : 1.2.0
+
+        Nouveautes :
+          - Export en 4K
+          - Correction du recadrage sur les vidéos verticales
+
+        Installer cette mise a jour maintenant ? [O/n]
+```
+
+Un « oui » télécharge **2,6 Mo** — le code seul. L'interpréteur Python, FFmpeg,
+les bibliothèques et le modèle ne bougent pas, et les projets de `app\data\`
+non plus. L'opération prend quelques secondes.
+
+Un « non » reporte : cette version-là ne sera plus proposée. Pour revenir
+dessus : relancer avec `--maj`.
+
+### Publier une version
+
+Pousser du code ne dérange personne. Tant qu'aucune release n'est créée, les
+installations ne voient rien — vous pouvez committer et pousser librement.
+
+```powershell
+git push                  # autant de fois que vous voulez, personne n'est notifié
+python release.py 1.2.0   # c'est ceci qui propose la mise à jour à tout le monde
+```
+
+`release.py` enchaîne tout : il vérifie que l'arbre est propre et que le tag est
+libre, écrit `VERSION`, commite, tague, pousse, fabrique l'exe et `payload.zip`,
+puis crée la release GitHub avec les deux fichiers. Les notes de version sont
+par défaut la liste des commits depuis le tag précédent — `-m "…"` les remplace.
+
+| Commande | Effet |
+| --- | --- |
+| `python release.py` | affiche la version locale et la dernière publiée |
+| `python release.py 1.2.0` | publie, après confirmation |
+| `python release.py 1.2.0 -m "Export 4K"` | idem, avec vos propres notes |
+| `python release.py 1.2.0 --brouillon` | prépare la release sans la publier |
+
+Le numéro doit être **supérieur** à celui de `VERSION`, sinon rien ne serait
+proposé et la commande refuse. La comparaison se fait nombre par nombre :
+`1.10.0` est bien postérieure à `1.9.0`.
+
+### Les deux fichiers de la release
+
+| Fichier | Pour qui |
+| --- | --- |
+| `payload.zip` (2,6 Mo) | les installations existantes, qui se mettent à jour seules |
+| `Cadence-Installeur.exe` (11,9 Mo) | les **nouveaux** venus, à qui vous envoyez le fichier |
+
+Un exe envoyé il y a six mois reste valable : à l'ouverture il installe son code
+d'époque, constate qu'une version plus récente existe et propose de passer
+directement à la dernière. Il ne réinstalle jamais son vieux code par-dessus une
+installation plus récente.
+
+### Ce qui n'est pas mis à jour ainsi
+
+Le **lanceur lui-même** (`installer/cadence_setup.py`, compilé dans l'exe). Si
+vous en changez — nouvelle étape d'installation, nouvelle option — les
+installations existantes gardent l'ancien lanceur. Il faut alors leur renvoyer
+l'exe. Le code de l'application, lui, n'a jamais besoin d'être renvoyé.
