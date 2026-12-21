@@ -5,20 +5,20 @@
 
 Pousser du code ne dérange personne : tant qu'aucune release n'est créée, les
 installations existantes ne voient rien. C'est cette commande — et elle seule —
-qui propose la mise à jour à tous ceux qui ont reçu `Cadence-Installeur.exe`.
+qui propose la mise à jour à tous ceux qui ont installé l'une des éditions.
 
 Ce qu'elle enchaîne :
 
     1. vérifie que l'arbre de travail est propre et que le tag est libre ;
     2. écrit la nouvelle version dans `VERSION`, la commite, la tague ;
     3. pousse la branche et le tag ;
-    4. fabrique `Cadence-Installeur.exe` et `payload.zip` ;
-    5. crée la release GitHub avec ces deux fichiers.
+    4. fabrique les quatre installeurs et `payload.zip` ;
+    5. crée la release GitHub avec les cinq fichiers.
 
 `payload.zip` est la pièce maîtresse : les installations déjà en place ne
-téléchargent que cette archive de quelques mégaoctets, pas les 550 Mo de
-l'installation complète. `Cadence-Installeur.exe` est là pour les nouveaux
-venus — c'est le fichier à envoyer à quelqu'un qui n'a encore rien.
+téléchargent que cette archive de quelques mégaoctets, pas les centaines de
+mégaoctets de l'installation complète. Elle est commune aux quatre éditions.
+Les exe, eux, sont pour les nouveaux venus : chacun choisit le sien.
 
 Sans argument, affiche la version courante et la dernière publiée.
 """
@@ -35,12 +35,11 @@ from pathlib import Path
 
 # La comparaison de versions vient de l'installeur : publier 1.9.0 après 1.10.0
 # doit être refusé ici avec exactement la règle qui sera appliquée là-bas.
-from installer.cadence_setup import version_tuple
+from installer.cadence_setup import REPO, version_tuple
 
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / ".build"
 VERSION_FILE = ROOT / "VERSION"
-EXE_NAME = "Cadence-Installeur.exe"
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
 
@@ -105,21 +104,22 @@ def default_notes(previous_tag: str) -> str:
     return log or "- Corrections et améliorations."
 
 
-def build_artifacts() -> tuple[Path, Path]:
-    """Fabrique l'exe puis reconstruit `payload.zip` pour la release.
+def build_artifacts() -> list[Path]:
+    """Fabrique les quatre exe, puis reconstruit `payload.zip` pour la release.
 
     `build-installer.py` supprime l'archive en fin de course — elle n'a rien à
-    faire à côté de l'exe qui la contient déjà. On la refabrique ici, où elle
-    sert de paquet de mise à jour.
+    faire à côté des exe qui la contiennent déjà. On la refabrique ici, où elle
+    sert de paquet de mise à jour, commun aux quatre éditions.
     """
-    print("\n  Fabrication de l'installeur...")
+    print("\n  Fabrication des installeurs...")
     builder = runpy.run_path(str(ROOT / "build-installer.py"))
     builder["main"]()
-    payload = builder["make_payload"]()
-    exe = BUILD / EXE_NAME
-    if not exe.exists():
-        raise SystemExit(f"  {exe} n'a pas ete produit.")
-    return exe, payload
+
+    assets = [BUILD / f"{name}.exe" for name in builder["EDITIONS"].values()]
+    missing = [exe for exe in assets if not exe.exists()]
+    if missing:
+        raise SystemExit(f"  Non produit : {', '.join(exe.name for exe in missing)}")
+    return assets + [builder["make_payload"]()]
 
 
 def show_state() -> None:
@@ -185,21 +185,12 @@ def main() -> None:
     run(["git", "tag", "-a", tag, "-m", f"Version {version}"])
     run(["git", "push", "--follow-tags"])
 
-    exe, payload = build_artifacts()
+    assets = build_artifacts()
 
     print("\n  Publication de la release...")
-    command = [
-        "gh",
-        "release",
-        "create",
-        tag,
-        str(exe),
-        str(payload),
-        "--title",
-        f"Cadence {version}",
-        "--notes",
-        notes,
-    ]
+    command = ["gh", "release", "create", tag]
+    command += [str(asset) for asset in assets]
+    command += ["--title", f"Cadence {version}", "--notes", notes]
     if arguments.brouillon:
         command.append("--draft")
     run(command)
@@ -210,7 +201,10 @@ def main() -> None:
         print("  Brouillon : rien n'est propose tant que vous ne l'avez pas publiee sur GitHub.")
     else:
         print("  Au prochain demarrage, les installations existantes proposeront la mise a jour.")
-    print(f"  A envoyer aux nouveaux venus : {exe}")
+    print()
+    print("  Liens permanents, a partager tels quels :")
+    for asset in assets:
+        print(f"    https://github.com/{REPO}/releases/latest/download/{asset.name}")
 
 
 if __name__ == "__main__":

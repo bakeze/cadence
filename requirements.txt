@@ -1,14 +1,7 @@
+# Socle commun : l'éditeur de sous-titres.
 Flask>=2.2,<4
 faster-whisper>=1.1,<2
 numpy>=1.24
-
-# Atelier de clips viraux
-# yt-dlp doit rester à jour : YouTube change ses protections régulièrement et
-# une version de plus de quelques mois renvoie « HTTP Error 403 ».
-yt-dlp>=2026.11
-# OpenCV sert au suivi du visage pour le recadrage 9:16. Sans lui, le recadrage
-# reste centré : l'application fonctionne, le cadre ne suit simplement personne.
-opencv-python>=4.8
 
 # Facultatif — affinage des clips par Claude (notation, titres, hashtags).
 # N'est installé que si vous le demandez :

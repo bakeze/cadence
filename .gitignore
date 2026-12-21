@@ -10,3 +10,12 @@ __pycache__/
 .build/
 .cadence/
 Cadence.exe
+
+# YouTube Automate : identifiants Google et données locales, jamais sur Git.
+# Chaque utilisateur fournit son propre client_secret.json.
+youtube/client_secret.json
+youtube/token.json
+youtube/settings.json
+youtube/queue_draft.json
+youtube/uploads_history.json
+youtube/videos/

@@ -1,14 +1,20 @@
-"""Installeur autonome de Cadence : un seul fichier à envoyer.
+"""Installeur autonome : un seul fichier à envoyer, une édition par fichier.
 
-Compilé en `Cadence-Installeur.exe` (voir `build-installer.py`), ce programme
-est tout ce qu'une personne doit recevoir. Au premier lancement il installe
-Cadence dans son profil puis le démarre ; aux lancements suivants il ne fait
-que démarrer l'application. Rien à installer à la main, pas de droits
-administrateur, pas de Python préalable.
+Compilé par `build-installer.py` en quatre exe — éditeur, clips, YouTube
+Automate, suite complète — ce programme est tout ce qu'une personne doit
+recevoir. Au premier lancement il installe son édition dans le profil de
+l'utilisateur puis la démarre ; ensuite il ne fait que la démarrer. Rien à
+installer à la main, pas de droits administrateur, pas de Python préalable.
+
+Les quatre éditions partagent une seule installation : installer l'atelier
+après l'éditeur ajoute OpenCV et yt-dlp, sans retélécharger l'interpréteur ni
+FFmpeg. Chacune a son raccourci et son exe, et toutes se désinstallent
+ensemble.
 
 Ce qu'il met en place dans %LOCALAPPDATA%\\Cadence :
 
     app\\                le code de Cadence (embarqué dans l'exe)
+    app\\youtube\\        le code de YouTube Automate
     runtime\\python\\     un CPython complet et autonome (python-build-standalone)
     runtime\\ffmpeg\\     ffmpeg.exe et ffprobe.exe
     app\\models\\         le modèle de transcription « Rapide », pré-téléchargé
@@ -49,6 +55,7 @@ import sys
 import tarfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import webbrowser
 import zipfile
@@ -56,9 +63,65 @@ from pathlib import Path
 from typing import Callable
 
 APP_NAME = "Cadence"
-TITLE = "Cadence"
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("CADENCE_PORT", "7860"))
+YT_PORT = int(os.environ.get("CADENCE_YT_PORT", "8787"))
+
+# Les quatre éditions proposées au téléchargement. Le code est le même dans
+# toutes — il pèse deux mégaoctets, le séparer ne ferait rien gagner. Ce qui
+# change vraiment, c'est ce qu'on installe à côté : OpenCV et yt-dlp ne servent
+# qu'aux clips, FFmpeg et le modèle ne servent pas à YouTube Automate, et les
+# bibliothèques Google ne servent qu'à lui.
+#
+#   cadence     démarre l'éditeur / l'atelier Cadence
+#   youtube     démarre YouTube Automate
+#   requirements  fichiers à installer, dans l'ordre
+#   ffmpeg      FFmpeg est-il nécessaire
+#   modele      le modèle de transcription est-il nécessaire
+#   page        ce qu'ouvre le navigateur
+EDITIONS: dict[str, dict] = {
+    "editeur": {
+        "nom": "Cadence Éditeur",
+        "resume": "éditeur de sous-titres",
+        "cadence": True,
+        "youtube": False,
+        "requirements": ("requirements.txt",),
+        "ffmpeg": True,
+        "modele": True,
+        "page": "/",
+    },
+    "clips": {
+        "nom": "Cadence Clips",
+        "resume": "atelier de clips viraux",
+        "cadence": True,
+        "youtube": False,
+        "requirements": ("requirements-clips.txt",),
+        "ffmpeg": True,
+        "modele": True,
+        "page": "/clips.html",
+    },
+    "youtube": {
+        "nom": "YouTube Automate",
+        "resume": "file d'attente et publication programmée",
+        "cadence": False,
+        "youtube": True,
+        "requirements": ("youtube/requirements.txt",),
+        "ffmpeg": False,
+        "modele": False,
+        "page": "",
+    },
+    "suite": {
+        "nom": "Cadence Suite",
+        "resume": "les trois outils",
+        "cadence": True,
+        "youtube": True,
+        "requirements": ("requirements-clips.txt", "youtube/requirements.txt"),
+        "ffmpeg": True,
+        "modele": True,
+        "page": "/hub.html",
+    },
+}
+DEFAULT_EDITION = "suite"
 
 # Interpréteur autonome : archive figée, pour que deux personnes installent
 # exactement la même chose, aujourd'hui comme dans six mois.
@@ -108,7 +171,31 @@ PYTHON_EXE = PYTHON_DIR / "python.exe"
 FFMPEG_DIR = RUNTIME_DIR / "ffmpeg"
 STAMP_DIR = INSTALL_DIR / "stamps"
 DOWNLOAD_DIR = INSTALL_DIR / "_telechargements"
-INSTALLED_EXE = INSTALL_DIR / "Cadence.exe"
+YT_DIR = APP_DIR / "youtube"
+
+
+def read_edition() -> str:
+    """Édition gravée dans l'exe à la compilation, « suite » à défaut.
+
+    Les quatre exe publiés partagent ce fichier source : seule cette étiquette
+    les distingue. Hors de l'exe — en développement — on prend la suite, qui
+    installe tout.
+    """
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    try:
+        value = (base / "EDITION").read_text(encoding="utf-8").strip()
+    except OSError:
+        value = ""
+    return value if value in EDITIONS else DEFAULT_EDITION
+
+
+EDITION = read_edition()
+PLAN = EDITIONS[EDITION]
+TITLE = str(PLAN["nom"])
+# Un exe et un raccourci par édition : installer l'atelier ne doit pas
+# remplacer l'éditeur déjà présent, les deux cohabitent dans la même
+# installation et partagent l'interpréteur et FFmpeg.
+INSTALLED_EXE = INSTALL_DIR / f"{EDITION}.exe"
 
 
 # ---------------------------------------------------------------------------
@@ -135,10 +222,12 @@ def setup_console() -> None:
 
 
 def banner() -> None:
+    title = f"{PLAN['nom']} - {PLAN['resume']}"
+    rule = "=" * len(title)
     print()
-    print("  ============================================")
-    print("    Cadence - studio de sous-titres et clips")
-    print("  ============================================")
+    print(f"  {rule}")
+    print(f"  {title}")
+    print(f"  {rule}")
     print()
 
 
@@ -481,21 +570,32 @@ def check_update() -> bool:
     return True
 
 
+def requirements_files() -> list[Path]:
+    return [APP_DIR / name for name in PLAN["requirements"]]
+
+
 def requirements_digest() -> str:
-    requirements = APP_DIR / "requirements.txt"
-    data = requirements.read_bytes() if requirements.exists() else b""
-    return hashlib.sha256(data + PYTHON_VERSION.encode()).hexdigest()
+    """Empreinte des fichiers de cette édition, interpréteur compris.
+
+    Deux éditions ont deux listes, donc deux empreintes : installer l'atelier
+    après l'éditeur ajoute bien OpenCV au lieu de se croire déjà à jour.
+    """
+    blob = b"".join(
+        path.read_bytes() if path.exists() else b"" for path in requirements_files()
+    )
+    return hashlib.sha256(blob + PYTHON_VERSION.encode() + EDITION.encode()).hexdigest()
 
 
 def install_requirements() -> None:
-    """Installe les bibliothèques dans l'interpréteur de Cadence, et nulle part ailleurs."""
+    """Installe les bibliothèques dans l'interpréteur de l'installation, et nulle part ailleurs."""
     digest = requirements_digest()
-    if stamp_matches("deps", digest):
+    if stamp_matches(f"deps-{EDITION}", digest):
         done("deja a jour")
         return
-    requirements = APP_DIR / "requirements.txt"
-    if not requirements.exists():
-        fail("requirements.txt est introuvable dans l'installation.")
+    missing = [path for path in requirements_files() if not path.exists()]
+    if missing:
+        fail(f"Fichier introuvable dans l'installation : {missing[0].name}")
+
     print("        Premiere installation : comptez quelques minutes.")
     print()
     command = [
@@ -505,9 +605,10 @@ def install_requirements() -> None:
         "install",
         "--no-warn-script-location",
         "--disable-pip-version-check",
-        "-r",
-        str(requirements),
     ]
+    for path in requirements_files():
+        command += ["-r", str(path)]
+
     result = subprocess.run(command, cwd=str(APP_DIR))
     if result.returncode != 0:
         # pip absent de l'archive : on le réamorce une fois avant d'abandonner.
@@ -519,7 +620,7 @@ def install_requirements() -> None:
             "Les messages ci-dessus donnent la cause exacte.\n"
             "Une coupure de reseau est la raison la plus frequente : relancez.",
         )
-    write_stamp("deps", digest)
+    write_stamp(f"deps-{EDITION}", digest)
     print()
     done("bibliotheques installees")
 
@@ -582,10 +683,10 @@ def install_shortcuts() -> None:
     lines = ["$shell = New-Object -ComObject WScript.Shell"]
     for place in places:
         lines += [
-            f'$s = $shell.CreateShortcut("{place / (APP_NAME + ".lnk")}")',
+            f'$s = $shell.CreateShortcut("{place / (TITLE + ".lnk")}")',
             f'$s.TargetPath = "{target}"',
             f'$s.WorkingDirectory = "{target.parent}"',
-            '$s.Description = "Cadence - studio de sous-titres et clips"',
+            f'$s.Description = "{PLAN["nom"]} - {PLAN["resume"]}"',
             "$s.Save()",
         ]
     try:
@@ -646,59 +747,103 @@ def stop(process: subprocess.Popen | None) -> None:
 
 
 def child_environment() -> dict[str, str]:
-    """Environnement du serveur : son FFmpeg d'abord, et des accents lisibles.
+    """Environnement des serveurs : leur FFmpeg d'abord, et des accents lisibles.
 
     `app.py` cherche FFmpeg avec `shutil.which` : le placer en tête du PATH
     suffit, et celui de la machine — s'il existe — reste intact pour le reste.
+    `CADENCE_YT_DIR` évite à Cadence d'aller chercher YouTube Automate dans le
+    dossier personnel : ici, il est dans l'installation.
     """
     environment = dict(os.environ)
     environment["PATH"] = str(FFMPEG_DIR) + os.pathsep + environment.get("PATH", "")
     environment["PYTHONUTF8"] = "1"
     environment["PYTHONIOENCODING"] = "utf-8"
+    environment["CADENCE_YT_DIR"] = str(YT_DIR)
     return environment
 
 
+def start_cadence(port: int) -> subprocess.Popen:
+    return subprocess.Popen(
+        [str(PYTHON_EXE), "app.py", "--host", HOST, "--port", str(port)],
+        cwd=str(APP_DIR),
+        env=child_environment(),
+    )
+
+
+def start_youtube(port: int) -> subprocess.Popen:
+    """YouTube Automate se règle par variables d'environnement, pas par arguments."""
+    environment = child_environment()
+    environment["YTA_HOST"] = HOST
+    environment["YTA_PORT"] = str(port)
+    environment["YTA_NO_BROWSER"] = "1"
+    return subprocess.Popen([str(PYTHON_EXE), "app.py"], cwd=str(YT_DIR), env=environment)
+
+
 def run_app(open_browser: bool) -> None:
-    port = free_port(PORT)
-    url = f"http://{HOST}:{port}"
+    """Démarre les services de cette édition et garde la fenêtre ouverte."""
+    services: list[tuple[str, subprocess.Popen]] = []
+    cadence_url = ""
+    yt_url = ""
+
     print()
-    print("  Demarrage de Cadence...")
+    print(f"  Demarrage de {PLAN['nom']}...")
     try:
-        server = subprocess.Popen(
-            [str(PYTHON_EXE), "app.py", "--host", HOST, "--port", str(port)],
-            cwd=str(APP_DIR),
-            env=child_environment(),
-        )
+        if PLAN["cadence"]:
+            port = free_port(PORT)
+            cadence_url = f"http://{HOST}:{port}"
+            services.append(("Cadence", start_cadence(port)))
+        if PLAN["youtube"]:
+            port = free_port(YT_PORT)
+            yt_url = f"http://{HOST}:{port}"
+            services.append(("YouTube Automate", start_youtube(port)))
     except Exception as error:
-        fail("Cadence n'a pas pu demarrer.", str(error))
+        for _, process in services:
+            stop(process)
+        fail(f"{PLAN['nom']} n'a pas pu demarrer.", str(error))
 
     try:
-        if not wait_online(f"{url}/api/health", server):
-            fail(
-                "Cadence n'a pas repondu.",
-                "Les messages ci-dessus donnent la cause exacte.\n"
-                "Relancez avec l'option --reparer si le probleme persiste.",
-            )
         print()
-        print(f"  Cadence est ouvert : {url}")
+        for label, process in services:
+            address = cadence_url if label == "Cadence" else yt_url
+            probe = f"{address}/api/health" if label == "Cadence" else address
+            if not wait_online(probe, process):
+                for _, other in services:
+                    stop(other)
+                fail(
+                    f"{label} n'a pas repondu.",
+                    "Les messages ci-dessus donnent la cause exacte.\n"
+                    "Relancez avec l'option --reparer si le probleme persiste.",
+                )
+            print(f"  {label:18s}: {address}")
+
+        # La page d'accueil dépend de l'édition : l'atelier ouvre sur l'atelier,
+        # la suite sur la page de choix, à qui l'on passe l'adresse réellement
+        # retenue pour YouTube Automate — le port par défaut peut être pris.
+        page = str(PLAN["page"])
+        landing = yt_url if not cadence_url else cadence_url + page
+        if page == "/hub.html" and yt_url:
+            landing = f"{cadence_url}/hub.html?yt={urllib.parse.quote(yt_url)}"
+
         print()
-        print("  Cette fenetre EST l'application : la fermer arrete Cadence.")
+        print("  Cette fenetre EST l'application : la fermer arrete tout.")
         print()
-        if open_browser:
+        if open_browser and landing:
             try:
-                webbrowser.open(url)
+                webbrowser.open(landing)
             except Exception:
                 pass
-        while server.poll() is None:
+
+        while all(process.poll() is None for _, process in services):
             time.sleep(0.5)
     except KeyboardInterrupt:
         pass
     finally:
-        stop(server)
+        for _, process in services:
+            stop(process)
 
-    if server.returncode not in (0, None):
+    if any(process.returncode not in (0, None) for _, process in services):
         print()
-        print("  Cadence s'est arrete avec une erreur.")
+        print(f"  {PLAN['nom']} s'est arrete avec une erreur.")
         pause()
 
 
@@ -707,19 +852,21 @@ def run_app(open_browser: bool) -> None:
 # ---------------------------------------------------------------------------
 
 def uninstall() -> None:
-    print("  Desinstallation de Cadence.")
+    print("  Desinstallation.")
     print(f"  Dossier : {INSTALL_DIR}")
     print()
+    print("  Les quatre editions partagent ce dossier : toutes seront retirees.")
     print("  Vos projets sont dans app\\data : ils seront supprimes aussi.")
     if input("  Taper SUPPRIMER pour confirmer : ").strip() != "SUPPRIMER":
         print("  Annule, rien n'a ete supprime.")
         pause()
         return
     for place in shortcut_places():
-        try:
-            (place / f"{APP_NAME}.lnk").unlink(missing_ok=True)
-        except OSError:
-            pass
+        for edition in EDITIONS.values():
+            try:
+                (place / f"{edition['nom']}.lnk").unlink(missing_ok=True)
+            except OSError:
+                pass
     # L'exe installé est peut-être celui qui tourne : Windows refuse alors de le
     # supprimer, et le dossier se vide autour de lui. Le reste part quand même.
     shutil.rmtree(INSTALL_DIR, ignore_errors=True)
@@ -757,16 +904,18 @@ def main() -> None:
     # L'ordre compte : la mise à jour passe avant les bibliothèques, pour que
     # celles d'un `requirements.txt` fraîchement mis à jour soient installées
     # dans la foulée, et avant le modèle, qu'une nouvelle version pourrait
-    # vouloir ailleurs.
+    # vouloir ailleurs. Les étapes inutiles à cette édition sautent : YouTube
+    # Automate n'encode aucune vidéo et ne transcrit rien.
     tasks: list[tuple[str, Callable[[], object]]] = [
         ("Code de l'application", install_app),
         ("Interpreteur Python", install_python),
-        ("FFmpeg (decoupe et encodage video)", install_ffmpeg),
     ]
+    if PLAN["ffmpeg"]:
+        tasks.append(("FFmpeg (decoupe et encodage video)", install_ffmpeg))
     if "--sans-maj" not in options:
         tasks.append(("Mise a jour", check_update))
     tasks.append(("Bibliotheques Python", install_requirements))
-    if "--sans-modele" not in options:
+    if PLAN["modele"] and "--sans-modele" not in options:
         tasks.append(("Modele de transcription", install_model))
     tasks.append(("Raccourcis", install_shortcuts))
 

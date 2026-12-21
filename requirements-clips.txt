@@ -1,0 +1,10 @@
+# Atelier de clips viraux : le socle, plus de quoi télécharger et recadrer.
+-r requirements.txt
+
+# yt-dlp doit rester à jour : YouTube change ses protections régulièrement et
+# une version de plus de quelques mois renvoie « HTTP Error 403 ».
+yt-dlp>=2026.11
+
+# OpenCV sert au suivi du visage pour le recadrage 9:16. Sans lui, le recadrage
+# reste centré : l'application fonctionne, le cadre ne suit simplement personne.
+opencv-python>=4.8

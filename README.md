@@ -4,6 +4,39 @@
 
 ![Aperçu de Cadence](docs/apercu.png)
 
+## Télécharger
+
+Choisissez ce dont vous avez besoin, téléchargez le fichier, double-cliquez.
+**Rien d’autre à installer** : ni Python, ni FFmpeg, ni droits administrateur.
+
+| | Pour quoi faire | Téléchargement |
+| --- | --- | --- |
+| **Éditeur** | Sous-titrer une vidéo | [Cadence-Editeur.exe](https://github.com/bakeze/cadence/releases/latest/download/Cadence-Editeur.exe) |
+| **Clips** | Découper une vidéo longue en Shorts verticaux | [Cadence-Clips.exe](https://github.com/bakeze/cadence/releases/latest/download/Cadence-Clips.exe) |
+| **YouTube Automate** | Programmer la publication sur YouTube | [YoutubeAutomate.exe](https://github.com/bakeze/cadence/releases/latest/download/YoutubeAutomate.exe) |
+| **Suite** | Les trois | [Cadence-Suite.exe](https://github.com/bakeze/cadence/releases/latest/download/Cadence-Suite.exe) |
+
+Les quatre partagent une même installation : en prendre un deuxième plus tard
+n’installe que ce qui manque.
+
+### À l’installation
+
+Windows affiche **« Windows a protégé votre ordinateur »** — le programme n’est
+pas signé. Cliquez sur **Informations complémentaires**, puis sur **Exécuter
+quand même**.
+
+Une fenêtre noire installe ensuite tout ce qu’il faut (5 à 15 min la première
+fois), puis votre navigateur s’ouvre et un raccourci apparaît sur le Bureau.
+**Cette fenêtre noire est l’application : la fermer arrête tout.**
+
+Il faut Windows 64 bits, une connexion Internet et environ 1,5 Go d’espace
+disque (moins pour l’éditeur seul, bien moins pour YouTube Automate).
+
+### Mises à jour
+
+Automatiques. À chaque démarrage, l’application propose la dernière version
+publiée et ne télécharge que le code — quelques mégaoctets, quelques secondes.
+
 ## Ce que fait l’application
 
 - **Import vidéo** : MP4, MOV, MKV, WEBM, AVI, M4V, MPEG — jusqu’à 4 Go.
@@ -78,54 +111,6 @@ Les marqueurs peuvent encadrer plusieurs mots (`*deux mots*`) et n'apparaissent 
 ![Onglet Police](docs/police.png)
 
 ![Fenêtre d’export](docs/export.png)
-
-## Démarrage rapide
-
-### Sur une machine où rien n’est installé
-
-Fabriquez l’installeur une fois :
-
-```powershell
-python build-installer.py
-```
-
-`.build\Cadence-Installeur.exe` (environ 12 Mo) est alors **le seul fichier à
-envoyer**. Celui ou celle qui le reçoit double-clique dessus : Python, FFmpeg,
-les bibliothèques et le modèle de transcription s’installent tout seuls dans son
-profil, puis Cadence s’ouvre. Aucun droit administrateur n’est demandé.
-
-Ensuite, plus rien à renvoyer : chaque démarrage vérifie si une version plus
-récente a été publiée et propose la mise à jour, qui ne pèse que le code
-(2,6 Mo). Pour publier :
-
-```powershell
-python release.py 1.2.0
-```
-
-Pousser du code ne déclenche rien — seule une release le fait. Les détails
-— taille des téléchargements, avertissement SmartScreen, publication des
-versions — sont dans [`docs/INSTALLEUR.md`](docs/INSTALLEUR.md).
-
-### Sur cette machine, pour développer
-
-1. Vérifiez que **FFmpeg** est installé et disponible dans le `PATH` :
-   ```powershell
-   ffmpeg -version
-   ```
-   Sinon :
-   ```powershell
-   winget install Gyan.FFmpeg
-   ```
-2. Vérifiez que **Python 3.11 ou 3.12** est installé. Sur cette machine, l’environnement Anaconda (`%USERPROFILE%\anaconda3`) convient. Python 3.14 n’est pas encore compatible avec certaines dépendances de `faster-whisper`.
-3. Installez les dépendances si nécessaire :
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
-4. Double-cliquez sur **`Cadence.exe`** (ou sur `Lancer-Cadence.bat`).
-
-`Cadence.exe` cherche Python, vérifie FFmpeg, installe les dépendances manquantes au besoin, démarre les services et ouvre le navigateur. La fenêtre noire qui reste ouverte **est** l’application : la fermer arrête tout.
-
-Le navigateur s’ouvre sur la **page de choix** (`http://127.0.0.1:7860/hub.html`) : trois cartes — **Cadence**, **Clips viraux** et **YouTube Automate** — avec l’état de chaque service. Les touches `1`, `2` et `3` ouvrent directement l’une d’elles. Si un port est déjà utilisé, le lanceur prend le suivant et affiche les adresses exactes dans la console.
 
 ## Clips viraux — une vidéo longue, plusieurs Shorts
 
@@ -449,14 +434,40 @@ huggingface-cli download Systran/faster-whisper-base --local-dir models/faster-w
 
 ## Développement
 
+### Installer les sources
+
+```powershell
+winget install Gyan.FFmpeg          # si `ffmpeg -version` ne répond pas
+python -m pip install -r requirements-clips.txt
+python app.py --port 7860
+```
+
+Python **3.11 ou 3.12**. Python 3.14 ne convient pas encore : certaines
+dépendances de `faster-whisper` n'ont pas de roue pour cette version.
+
+`requirements.txt` est le socle (éditeur) ; `requirements-clips.txt` y ajoute
+OpenCV et yt-dlp ; `youtube/requirements.txt` est celui de YouTube Automate.
+
+### Publier une version
+
+```powershell
+python release.py            # affiche la version locale et la dernière publiée
+python release.py 1.2.0      # tag, push, fabrique les 4 exe, crée la release
+```
+
+Pousser du code ne déclenche rien chez les utilisateurs — seule une release le
+fait. Détails dans [`docs/INSTALLEUR.md`](docs/INSTALLEUR.md).
+
+### Les fichiers
+
 ```text
 VERSION                version courante : source unique, comparée aux releases
-Cadence.exe            lanceur à double-cliquer (+ dossier .cadence)
-launcher.py            source du lanceur : démarre Cadence + YouTube Automate
-build-exe.py           fabrique Cadence.exe
-installer/             installeur autonome à envoyer (Python + FFmpeg + mise à jour)
-build-installer.py     fabrique Cadence-Installeur.exe
+installer/             installeur autonome : Python, FFmpeg, mise à jour, 4 éditions
+build-installer.py     fabrique les 4 exe (.build/)
 release.py             publie une version : tag, release GitHub, mise à jour des postes
+Cadence.exe            lanceur de développement (+ dossier .cadence)
+launcher.py            source de ce lanceur
+build-exe.py           fabrique Cadence.exe
 app.py                 API Flask, transcription, génération ASS, rendu FFmpeg
 config.py              réglages persistants (clé d'API) dans data/settings.json
 encoder.py             détection de l'encodeur matériel (Quick Sync, NVENC, AMF)
@@ -473,15 +484,14 @@ web/clips.css          design de l'atelier
 web/clips.js           interactions de l'atelier
 web/fonts/             polices display livrées (aperçu + export)
 web/favicon.svg        icône
+youtube/               YouTube Automate (FastAPI, OAuth Google, file d’attente)
 demo/                  vidéo de démonstration + SRT d’exemple
 data/                  projets et exports (créé au lancement)
 ```
 
-Lancer sans ouvrir le navigateur :
-
-```powershell
-python app.py --port 7860
-```
+`youtube/client_secret.json` n’est pas dans le dépôt : chaque utilisateur crée
+son propre client OAuth dans Google Cloud et dépose le fichier à côté. Sans
+lui, YouTube Automate démarre et le signale dans son interface.
 
 Reconstruire le lanceur après une modification de `launcher.py` :
 
