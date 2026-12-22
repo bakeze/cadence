@@ -2,9 +2,10 @@
 
 Compilé par `build-installer.py` en quatre exe — éditeur, clips, YouTube
 Automate, suite complète — ce programme est tout ce qu'une personne doit
-recevoir. Au premier lancement il installe son édition dans le profil de
-l'utilisateur puis la démarre ; ensuite il ne fait que la démarrer. Rien à
-installer à la main, pas de droits administrateur, pas de Python préalable.
+recevoir. Au premier lancement il annonce ce qu'il va faire, attend un oui,
+installe son édition dans le profil de l'utilisateur puis la démarre ; ensuite
+il ne fait que la démarrer. Rien à installer à la main, pas de droits
+administrateur, pas de Python préalable.
 
 Les quatre éditions partagent une seule installation : installer l'atelier
 après l'éditeur ajoute OpenCV et yt-dlp, sans retélécharger l'interpréteur ni
@@ -41,6 +42,7 @@ Options (rarement utiles) :
     --sans-maj        ne vérifie pas les mises à jour ce coup-ci
     --sans-modele     n'installe pas le modèle de transcription
     --sans-navigateur n'ouvre pas le navigateur au démarrage
+    --oui             accepte l'installation sans poser la question
 """
 
 from __future__ import annotations
@@ -79,6 +81,13 @@ YT_PORT = int(os.environ.get("CADENCE_YT_PORT", "8787"))
 #   ffmpeg      FFmpeg est-il nécessaire
 #   modele      le modèle de transcription est-il nécessaire
 #   page        ce qu'ouvre le navigateur
+#   poids       volume téléchargé annoncé avant d'installer
+#   duree       temps annoncé avant d'installer
+#
+# `poids` et `duree` ne servent qu'à l'écran de bienvenue : qui accepte une
+# installation a le droit de savoir ce qu'elle coûte. Ordres de grandeur du
+# détail dressé dans docs/INSTALLEUR.md, arrondis vers le haut — le débit et
+# l'antivirus changent tout, autant ne pas promettre trop beau.
 EDITIONS: dict[str, dict] = {
     "editeur": {
         "nom": "Cadence Éditeur",
@@ -89,6 +98,8 @@ EDITIONS: dict[str, dict] = {
         "ffmpeg": True,
         "modele": True,
         "page": "/",
+        "poids": "600 Mo",
+        "duree": "5 a 15 min",
     },
     "clips": {
         "nom": "Cadence Clips",
@@ -99,6 +110,8 @@ EDITIONS: dict[str, dict] = {
         "ffmpeg": True,
         "modele": True,
         "page": "/clips.html",
+        "poids": "700 Mo",
+        "duree": "5 a 15 min",
     },
     "youtube": {
         "nom": "YouTube Automate",
@@ -109,6 +122,8 @@ EDITIONS: dict[str, dict] = {
         "ffmpeg": False,
         "modele": False,
         "page": "",
+        "poids": "150 Mo",
+        "duree": "1 a 3 min",
     },
     "suite": {
         "nom": "Cadence Suite",
@@ -119,6 +134,8 @@ EDITIONS: dict[str, dict] = {
         "ffmpeg": True,
         "modele": True,
         "page": "/hub.html",
+        "poids": "800 Mo",
+        "duree": "5 a 15 min",
     },
 }
 DEFAULT_EDITION = "suite"
@@ -256,6 +273,80 @@ def fail(message: str, details: str = "") -> None:
     print()
     pause()
     sys.exit(1)
+
+
+# ---------------------------------------------------------------------------
+# Première ouverture : dire ce qui va se passer, et le faire valider
+# ---------------------------------------------------------------------------
+
+def install_plan(options: set[str]) -> list[str]:
+    """Les étapes de la première installation, dans l'ordre où elles arrivent.
+
+    Construite à partir de `PLAN` et des options, exactement comme la liste de
+    tâches de `main` : les deux doivent dire la même chose, sinon l'écran de
+    bienvenue promet une chose et l'installation en fait une autre.
+    """
+    lines = [
+        f"Creer le dossier {INSTALL_DIR}",
+        "Telecharger un Python autonome (90 Mo), pour cette application seule",
+    ]
+    if PLAN["ffmpeg"]:
+        lines.append("Telecharger FFmpeg (environ 80 Mo), qui decoupe et encode les videos")
+    lines.append("Installer les bibliotheques Python dont l'application a besoin")
+    if PLAN["modele"] and "--sans-modele" not in options:
+        lines.append("Telecharger le modele de transcription Rapide (environ 150 Mo)")
+    lines.append(f"Poser le raccourci {TITLE} (Bureau et menu Demarrer)")
+    if "--sans-navigateur" not in options:
+        lines.append(f"Ouvrir {PLAN['nom']} dans votre navigateur")
+    return lines
+
+
+def confirm_install(options: set[str]) -> bool:
+    """Annonce l'installation et attend un oui. Rend False si c'est non.
+
+    Sans cette question, un double-clic lançait séance tenante un gigaoctet et
+    demi de téléchargements dans une fenêtre noire muette : on ne savait ni ce
+    qui s'installait, ni où, ni combien de temps ça allait durer, ni comment
+    revenir en arrière. Tout est dit ici, avant que rien ne soit écrit.
+
+    Seule la première ouverture la pose : ensuite il n'y a plus rien à
+    installer, seulement l'application à démarrer. Une mise à jour, elle, a
+    déjà sa propre question.
+    """
+    print(f"  Premiere ouverture de {PLAN['nom']} sur cet ordinateur.")
+    print("  Rien n'est installe tant que vous n'avez pas repondu oui.")
+    print()
+    print("  Ce qui va etre fait, une seule fois :")
+    print()
+    for number, line in enumerate(install_plan(options), start=1):
+        print(f"    {number}. {line}")
+    print()
+    print("  A savoir :")
+    print(f"    - Environ {PLAN['poids']} a telecharger, et {PLAN['duree']} la premiere")
+    print("      fois selon votre connexion. Ensuite, le demarrage est immediat.")
+    print("    - Aucun droit administrateur : tout tient dans votre profil utilisateur.")
+    print("    - Rien n'est ajoute a Windows, aucun service ne tourne en arriere-plan.")
+    print("    - Une connexion Internet est necessaire pour cette premiere fois.")
+    print("    - Cette fenetre EST l'application : la fermer arrete tout.")
+    print("    - Pour tout retirer : ce meme fichier, avec l'option --desinstaller.")
+    print()
+
+    # `--oui` existe pour les installations scriptées : sans lui, une entrée
+    # redirigée répond non et l'installation ne partirait jamais.
+    if "--oui" in options:
+        print("  Accord donne en ligne de commande (--oui).")
+        print()
+        return True
+
+    if ask_yes("Installer maintenant ?", indent="  "):
+        print()
+        return True
+
+    print()
+    print("  Rien n'a ete installe. Relancez ce fichier quand vous voudrez.")
+    print()
+    pause()
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -499,15 +590,18 @@ def latest_release() -> dict[str, str] | None:
     }
 
 
-def ask_yes(question: str) -> bool:
+def ask_yes(question: str, indent: str = "        ") -> bool:
     """Question fermée, oui par défaut. Une entrée fermée répond non.
 
     Lancé depuis un raccourci, l'installeur a bien une console ; mais lancé par
     un script ou avec l'entrée redirigée, `input` lève EOFError — refuser est
     alors le seul choix sûr, on ne modifie pas une installation sans accord.
+
+    L'indentation suit l'endroit où la question est posée : décalée sous une
+    étape numérotée, alignée sur la marge pour l'écran de bienvenue.
     """
     try:
-        answer = input(f"        {question} [O/n] ").strip().lower()
+        answer = input(f"{indent}{question} [O/n] ").strip().lower()
     except EOFError:
         return False
     return answer in ("", "o", "oui", "y", "yes")
@@ -896,10 +990,8 @@ def main() -> None:
 
     first_time = not (APP_DIR / "app.py").exists() or not PYTHON_EXE.exists()
     banner()
-    if first_time:
-        print("  Premiere ouverture : installation dans votre profil utilisateur.")
-        print("  Aucun droit administrateur n'est demande.")
-        print()
+    if first_time and not confirm_install(options):
+        return
 
     # L'ordre compte : la mise à jour passe avant les bibliothèques, pour que
     # celles d'un `requirements.txt` fraîchement mis à jour soient installées

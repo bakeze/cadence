@@ -25,8 +25,13 @@ Windows affiche **« Windows a protégé votre ordinateur »** — le programme 
 pas signé. Cliquez sur **Informations complémentaires**, puis sur **Exécuter
 quand même**.
 
-Une fenêtre noire installe ensuite tout ce qu’il faut (5 à 15 min la première
-fois), puis votre navigateur s’ouvre et un raccourci apparaît sur le Bureau.
+Une fenêtre noire s’ouvre et **commence par expliquer ce qu’elle va faire** :
+le dossier créé, ce qui va être téléchargé, le poids, la durée, et comment tout
+retirer. Rien n’est installé avant que vous ayez répondu **oui** à
+« Installer maintenant ? ». Répondre **n** ne touche à rien.
+
+Après le oui, l’installation prend 5 à 15 min la première fois, puis votre
+navigateur s’ouvre et un raccourci apparaît sur le Bureau.
 **Cette fenêtre noire est l’application : la fermer arrête tout.**
 
 Il faut Windows 64 bits, une connexion Internet et environ 1,5 Go d’espace

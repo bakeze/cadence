@@ -20,9 +20,16 @@ le lanceur de développement et suppose Python et FFmpeg déjà installés.
 ## Ce que vit la personne qui le reçoit
 
 1. Elle double-clique sur `Cadence-Installeur.exe`.
-2. Une fenêtre noire s'ouvre et égrène six étapes.
-3. Au bout de quelques minutes, son navigateur s'ouvre sur Cadence.
-4. Un raccourci **Cadence** apparaît sur son Bureau et dans le menu Démarrer.
+2. Une fenêtre noire s'ouvre et annonce ce qu'elle va faire : le dossier créé,
+   ce qui va être téléchargé, le poids, la durée, comment tout retirer. Rien
+   n'est écrit tant qu'elle n'a pas répondu **oui**.
+3. Elle répond `O`, et la fenêtre égrène les étapes.
+4. Au bout de quelques minutes, son navigateur s'ouvre sur Cadence.
+5. Un raccourci **Cadence** apparaît sur son Bureau et dans le menu Démarrer.
+
+La question n'est posée qu'à la première ouverture : ensuite il n'y a plus rien
+à installer, seulement l'application à démarrer. Répondre `n` n'installe rien
+et referme la fenêtre.
 
 Les fois suivantes, elle clique sur ce raccourci : plus rien n'est téléchargé,
 Cadence démarre en quelques secondes.
@@ -101,6 +108,7 @@ invite de commandes, dans le dossier où se trouve l'exe :
 | `--desinstaller` | supprime l'installation, après confirmation |
 | `--sans-modele` | n'installe pas le modèle de transcription (150 Mo de moins) |
 | `--sans-navigateur` | démarre sans ouvrir le navigateur |
+| `--oui` | accepte la première installation sans poser la question |
 
 La variable `CADENCE_PORT` change le port si 7860 est déjà pris — mais
 l'installeur cherche de lui-même le premier port libre, elle sert rarement.
