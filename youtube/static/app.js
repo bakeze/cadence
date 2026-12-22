@@ -16,6 +16,8 @@ const state = {
   jobPoll: null,
   openRows: new Set(),
   dirty: new Set(),
+  // Étape courante de l'assistant d'autorisation Google.
+  step: 1,
 };
 
 /* ------------------------------------------------------------------ utils */
@@ -122,8 +124,27 @@ function renderAccount() {
   // Sans client_secret.json, se connecter est impossible. Plutôt que de
   // désactiver le bouton — un clic sans effet, que l'on croit cassé — on
   // déroule la marche à suivre et on accepte le fichier ici même.
-  $("#setup").hidden = connected || Boolean(state.account.client_secret);
+  const setup = $("#setup");
+  setup.hidden = connected || Boolean(state.account.client_secret);
+  if (!setup.hidden) showStep(state.step);
   $("#btn-connect").disabled = false;
+}
+
+/** Affiche une seule étape de l'assistant, et met la navigation d'accord. */
+function showStep(number) {
+  const steps = [...document.querySelectorAll(".step")];
+  const total = steps.length;
+  state.step = Math.min(Math.max(number, 1), total);
+
+  steps.forEach((step) => {
+    step.hidden = Number(step.dataset.step) !== state.step;
+  });
+  $("#setup-dots").innerHTML = steps
+    .map((_, index) => `<i class="${index < state.step ? "done" : ""}"></i>`)
+    .join("");
+  $("#step-count").textContent = `Étape ${state.step} sur ${total}`;
+  $("#step-prev").hidden = state.step === 1;
+  $("#step-next").hidden = state.step === total;
 }
 
 /** Installe le client_secret.json déposé, puis enchaîne sur la connexion.
@@ -164,6 +185,7 @@ async function startAuth() {
   if (!state.account.client_secret) {
     const setup = $("#setup");
     setup.hidden = false;
+    showStep(1);
     hint.className = "connect-hint";
     hint.textContent = "Il reste une autorisation à déclarer chez Google — voir ci-dessous.";
     setup.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -709,6 +731,8 @@ function init() {
   // c'est le geste que l'utilisateur vient de faire pour le télécharger.
   const dropzone = $("#dropzone");
   $("#secret-file").addEventListener("change", (e) => sendClientSecret(e.target.files[0]));
+  $("#step-prev").addEventListener("click", () => showStep(state.step - 1));
+  $("#step-next").addEventListener("click", () => showStep(state.step + 1));
   for (const name of ["dragenter", "dragover"]) {
     dropzone.addEventListener(name, (e) => {
       e.preventDefault();

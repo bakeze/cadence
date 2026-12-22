@@ -50,49 +50,110 @@
       <p class="connect-hint" id="connect-hint"></p>
 
       <!-- Affiché tant que client_secret.json manque : sans lui, le bouton
-           ci-dessus ne peut rien faire. Le fichier se dépose ici même. -->
+           ci-dessus ne peut rien faire. Une étape à la fois, parce qu'une liste
+           de cinq consignes d'un bloc fait abandonner. Les schémas montrent la
+           forme de ce qu'il faut chercher : ce ne sont pas des captures de
+           Google, dont l'apparence change sans prévenir. -->
       <div class="setup" id="setup" hidden>
-        <h3>Une autorisation Google est nécessaire, une seule fois</h3>
+        <h3>Autoriser la publication sur votre chaîne</h3>
         <p class="setup-why">
-          YouTube n'autorise un programme à publier sur votre chaîne que si vous
-          le déclarez vous-même chez Google. Comptez cinq minutes, et c'est
-          définitif.
+          Google exige que vous l'autorisiez vous-même. Cinq étapes, une seule
+          fois, environ cinq minutes.
         </p>
 
-        <ol class="setup-steps">
-          <li>
-            Ouvrez
-            <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">la création de projet Google Cloud</a>,
-            donnez-lui un nom quelconque, puis <b>Créer</b>.
-          </li>
-          <li>
-            Activez
-            <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a>
-            avec le bouton <b>Activer</b>.
-          </li>
-          <li>
-            Dans
-            <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Audience</a>,
-            choisissez <b>Externe</b>, puis ajoutez votre propre adresse Gmail
-            comme <b>utilisateur test</b>. Sans cette ligne, Google refusera la
-            connexion.
-          </li>
-          <li>
-            Dans
-            <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clients</a>,
-            cliquez <b>Créer un client</b>, choisissez le type
-            <b>Application de bureau</b>, validez, puis
-            <b>téléchargez le fichier JSON</b>.
-          </li>
-          <li>Déposez ce fichier ci-dessous.</li>
-        </ol>
+        <div class="setup-dots" id="setup-dots"></div>
 
-        <label class="dropzone" id="dropzone">
-          <input type="file" id="secret-file" accept=".json,application/json" hidden>
-          <span class="dropzone-main">Déposez le fichier JSON ici</span>
-          <span class="dropzone-sub">ou cliquez pour le choisir</span>
-        </label>
+        <section class="step" data-step="1">
+          <h4><span class="step-no">1</span> Créez un projet</h4>
+          <p>Un nom quelconque, puis <b>Créer</b>. Attendez qu'il soit prêt.</p>
+          <svg class="shot" viewBox="0 0 320 112" role="img" aria-label="Champ nom du projet et bouton Créer">
+            <rect x="1" y="1" width="318" height="110" rx="9" class="s-card"/>
+            <text x="18" y="27" class="s-label">Nom du projet *</text>
+            <rect x="18" y="36" width="200" height="26" rx="5" class="s-field"/>
+            <text x="27" y="54" class="s-text">cadence</text>
+            <rect x="18" y="74" width="68" height="24" rx="5" class="s-cta"/>
+            <text x="33" y="90" class="s-cta-text">CRÉER</text>
+          </svg>
+          <a class="btn btn-primary" target="_blank" rel="noopener"
+             href="https://console.cloud.google.com/projectcreate">Ouvrir cette page</a>
+        </section>
+
+        <section class="step" data-step="2" hidden>
+          <h4><span class="step-no">2</span> Activez l'API YouTube</h4>
+          <p>Un seul bouton sur la page : <b>Activer</b>.</p>
+          <svg class="shot" viewBox="0 0 320 112" role="img" aria-label="Bouton Activer de l'API YouTube Data">
+            <rect x="1" y="1" width="318" height="110" rx="9" class="s-card"/>
+            <text x="18" y="34" class="s-title">YouTube Data API v3</text>
+            <text x="18" y="54" class="s-label">Google Enterprise API</text>
+            <rect x="18" y="70" width="84" height="26" rx="5" class="s-cta"/>
+            <text x="33" y="87" class="s-cta-text">ACTIVER</text>
+          </svg>
+          <a class="btn btn-primary" target="_blank" rel="noopener"
+             href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">Ouvrir cette page</a>
+        </section>
+
+        <section class="step" data-step="3" hidden>
+          <h4><span class="step-no">3</span> Ajoutez votre adresse Gmail</h4>
+          <p>
+            Choisissez <b>Externe</b>, puis <b>Ajouter des utilisateurs</b> et
+            saisissez <b>votre propre adresse Gmail</b>.
+          </p>
+          <svg class="shot" viewBox="0 0 320 112" role="img" aria-label="Type Externe coché et ajout d'un utilisateur test">
+            <rect x="1" y="1" width="318" height="110" rx="9" class="s-card"/>
+            <circle cx="26" cy="24" r="6" class="s-radio-on"/>
+            <circle cx="26" cy="24" r="2.5" class="s-radio-dot"/>
+            <text x="40" y="28" class="s-title">Externe</text>
+            <text x="18" y="54" class="s-label">Utilisateurs test</text>
+            <rect x="18" y="62" width="150" height="24" rx="12" class="s-chip"/>
+            <text x="30" y="78" class="s-text">vous@gmail.com</text>
+            <text x="180" y="78" class="s-add">+ AJOUTER</text>
+          </svg>
+          <p class="step-warn">Sans cette adresse, Google refusera la connexion.</p>
+          <a class="btn btn-primary" target="_blank" rel="noopener"
+             href="https://console.cloud.google.com/auth/audience">Ouvrir cette page</a>
+        </section>
+
+        <section class="step" data-step="4" hidden>
+          <h4><span class="step-no">4</span> Créez la clé et téléchargez-la</h4>
+          <p>
+            <b>Créer un client</b>, type <b>Application de bureau</b>, puis
+            téléchargez le fichier <b>JSON</b>.
+          </p>
+          <svg class="shot" viewBox="0 0 320 112" role="img" aria-label="Type d'application réglé sur Application de bureau, et téléchargement du JSON">
+            <rect x="1" y="1" width="318" height="110" rx="9" class="s-card"/>
+            <text x="18" y="27" class="s-label">Type d'application *</text>
+            <rect x="18" y="36" width="200" height="26" rx="5" class="s-field"/>
+            <text x="27" y="54" class="s-text">Application de bureau</text>
+            <path d="M205 46 l5 6 5 -6" class="s-caret"/>
+            <rect x="18" y="74" width="132" height="24" rx="5" class="s-cta"/>
+            <path d="M31 81 v7 M27.5 85 l3.5 3.5 3.5 -3.5 M26 92 h10" class="s-dl"/>
+            <text x="44" y="90" class="s-cta-text">TÉLÉCHARGER JSON</text>
+          </svg>
+          <p class="step-warn">« Application de bureau », pas « Application Web ».</p>
+          <a class="btn btn-primary" target="_blank" rel="noopener"
+             href="https://console.cloud.google.com/auth/clients">Ouvrir cette page</a>
+        </section>
+
+        <section class="step" data-step="5" hidden>
+          <h4><span class="step-no">5</span> Déposez le fichier ici</h4>
+          <p>Celui que Google vient de télécharger. C'est la dernière étape.</p>
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="secret-file" accept=".json,application/json" hidden>
+            <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 16V4M8 8l4-4 4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+            <span class="dropzone-main">Glissez le fichier JSON ici</span>
+            <span class="dropzone-sub">ou cliquez pour le choisir</span>
+          </label>
+        </section>
+
         <p class="connect-hint" id="setup-hint"></p>
+
+        <div class="setup-nav">
+          <button type="button" class="btn" id="step-prev">Précédent</button>
+          <span class="muted" id="step-count"></span>
+          <button type="button" class="btn" id="step-next">Suivant</button>
+        </div>
       </div>
     </div>
 
