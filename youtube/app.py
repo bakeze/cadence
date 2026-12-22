@@ -11,6 +11,7 @@ Variables d'environnement (toutes optionnelles) :
 """
 import hmac
 import hashlib
+import json
 import os
 import secrets
 import sys
@@ -323,6 +324,45 @@ def oauth_callback(request: Request):
     except Exception:  # noqa: BLE001 - le détail est déjà dans auth_state()
         return HTMLResponse(yt.CALLBACK_KO, status_code=400)
     return HTMLResponse(yt.CALLBACK_OK)
+
+
+@app.post("/api/auth/client-secret")
+async def auth_client_secret(file: UploadFile = File(...)):
+    """Installe le `client_secret.json` déposé depuis l'interface.
+
+    Sans ce fichier, aucune connexion n'est possible — et demander à quelqu'un
+    de le déplacer à la main dans un dossier caché du profil ne marche pas.
+    Il le dépose donc ici, et le serveur le met au bon endroit.
+
+    Le contenu est vérifié avant d'être écrit : un fichier qui n'est pas un
+    identifiant OAuth ou qui est du mauvais type produirait sinon une erreur
+    Google incompréhensible au moment de se connecter.
+    """
+    raw = await file.read(1024 * 1024)
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise HTTPException(400, "Ce fichier n'est pas un JSON lisible. Reprenez celui téléchargé depuis Google Cloud.")
+
+    if not isinstance(data, dict):
+        raise HTTPException(400, "Ce fichier n'a pas la forme attendue.")
+    if "web" in data and "installed" not in data:
+        raise HTTPException(
+            400,
+            "Cet identifiant est de type « Application Web ». Recréez-en un de type "
+            "« Application de bureau » : c'est le seul qui autorise la connexion depuis votre ordinateur.",
+        )
+
+    section = data.get("installed")
+    if not isinstance(section, dict) or not section.get("client_id"):
+        raise HTTPException(
+            400,
+            "Ce fichier ne contient pas d'identifiant OAuth. Dans Google Cloud, "
+            "téléchargez le JSON du client « Application de bureau ».",
+        )
+
+    config.CLIENT_SECRET_FILE.write_bytes(raw)
+    return {"ok": True}
 
 
 @app.get("/api/auth/status")

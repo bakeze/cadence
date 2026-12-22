@@ -119,20 +119,57 @@ function renderAccount() {
   $("#connect-card").hidden = connected;
   $("#queue-workspace").hidden = !connected;
 
-  // Sans client_secret.json, aucune connexion n'est possible : on l'annonce d'emblée.
-  if (!connected && !state.account.client_secret) {
-    $("#btn-connect").disabled = true;
-    const hint = $("#connect-hint");
+  // Sans client_secret.json, se connecter est impossible. Plutôt que de
+  // désactiver le bouton — un clic sans effet, que l'on croit cassé — on
+  // déroule la marche à suivre et on accepte le fichier ici même.
+  $("#setup").hidden = connected || Boolean(state.account.client_secret);
+  $("#btn-connect").disabled = false;
+}
+
+/** Installe le client_secret.json déposé, puis enchaîne sur la connexion.
+
+   Une fois le fichier accepté, il ne reste qu'un clic à faire : on le fait
+   pour l'utilisateur, qui vient déjà de traverser cinq étapes chez Google.
+ */
+async function sendClientSecret(file) {
+  const hint = $("#setup-hint");
+  if (!file) return;
+  hint.className = "connect-hint";
+  hint.textContent = "Vérification du fichier…";
+
+  const body = new FormData();
+  body.append("file", file);
+  try {
+    const response = await fetch("/api/auth/client-secret", { method: "POST", body });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Fichier refusé.");
+  } catch (error) {
     hint.className = "connect-hint err";
-    hint.innerHTML = "Le fichier <code>client_secret.json</code> est absent du dossier du projet. "
-                   + "Voir l'étape 2 du <code>README.md</code>.";
-  } else {
-    $("#btn-connect").disabled = false;
+    hint.textContent = error.message;
+    return;
   }
+
+  hint.className = "connect-hint ok";
+  hint.textContent = "Autorisation enregistrée. Ouverture de la fenêtre Google…";
+  state.account.client_secret = true;
+  $("#setup").hidden = true;
+  startAuth();
 }
 
 async function startAuth() {
   const hint = $("#connect-hint");
+
+  // Rien à faire tant que l'autorisation Google n'est pas déclarée : on montre
+  // la marche à suivre plutôt que de laisser le clic sans effet visible.
+  if (!state.account.client_secret) {
+    const setup = $("#setup");
+    setup.hidden = false;
+    hint.className = "connect-hint";
+    hint.textContent = "Il reste une autorisation à déclarer chez Google — voir ci-dessous.";
+    setup.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return;
+  }
+
   hint.className = "connect-hint";
   hint.textContent = "Ouverture de la fenêtre Google…";
 
@@ -667,6 +704,24 @@ function init() {
   wireSettings();
 
   $("#btn-connect").addEventListener("click", startAuth);
+
+  // Le fichier d'autorisation s'installe au clic comme au glisser-déposer :
+  // c'est le geste que l'utilisateur vient de faire pour le télécharger.
+  const dropzone = $("#dropzone");
+  $("#secret-file").addEventListener("change", (e) => sendClientSecret(e.target.files[0]));
+  for (const name of ["dragenter", "dragover"]) {
+    dropzone.addEventListener(name, (e) => {
+      e.preventDefault();
+      dropzone.classList.add("over");
+    });
+  }
+  for (const name of ["dragleave", "drop"]) {
+    dropzone.addEventListener(name, () => dropzone.classList.remove("over"));
+  }
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    sendClientSecret(e.dataTransfer?.files?.[0]);
+  });
   $("#btn-account").addEventListener("click", () => (state.account.connected ? logout() : startAuth()));
   $("#btn-apply-sched").addEventListener("click", applySchedule);
   $("#btn-refresh").addEventListener("click", () => { refresh(); toast("Dossier analysé"); });

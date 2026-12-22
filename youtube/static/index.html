@@ -48,6 +48,52 @@
       <p>Une fenêtre Google s'ouvre le temps de l'autorisation, puis se referme toute seule. Tout le reste se passe ici.</p>
       <button class="btn btn-primary btn-lg" id="btn-connect">Connecter mon compte YouTube</button>
       <p class="connect-hint" id="connect-hint"></p>
+
+      <!-- Affiché tant que client_secret.json manque : sans lui, le bouton
+           ci-dessus ne peut rien faire. Le fichier se dépose ici même. -->
+      <div class="setup" id="setup" hidden>
+        <h3>Une autorisation Google est nécessaire, une seule fois</h3>
+        <p class="setup-why">
+          YouTube n'autorise un programme à publier sur votre chaîne que si vous
+          le déclarez vous-même chez Google. Comptez cinq minutes, et c'est
+          définitif.
+        </p>
+
+        <ol class="setup-steps">
+          <li>
+            Ouvrez
+            <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">la création de projet Google Cloud</a>,
+            donnez-lui un nom quelconque, puis <b>Créer</b>.
+          </li>
+          <li>
+            Activez
+            <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a>
+            avec le bouton <b>Activer</b>.
+          </li>
+          <li>
+            Dans
+            <a href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener">Audience</a>,
+            choisissez <b>Externe</b>, puis ajoutez votre propre adresse Gmail
+            comme <b>utilisateur test</b>. Sans cette ligne, Google refusera la
+            connexion.
+          </li>
+          <li>
+            Dans
+            <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clients</a>,
+            cliquez <b>Créer un client</b>, choisissez le type
+            <b>Application de bureau</b>, validez, puis
+            <b>téléchargez le fichier JSON</b>.
+          </li>
+          <li>Déposez ce fichier ci-dessous.</li>
+        </ol>
+
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="secret-file" accept=".json,application/json" hidden>
+          <span class="dropzone-main">Déposez le fichier JSON ici</span>
+          <span class="dropzone-sub">ou cliquez pour le choisir</span>
+        </label>
+        <p class="connect-hint" id="setup-hint"></p>
+      </div>
     </div>
 
     <div id="queue-workspace">
