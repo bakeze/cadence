@@ -16,7 +16,7 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
-from config import CLIENT_SECRET_FILE, TOKEN_FILE, SCOPE_READONLY
+from config import TOKEN_FILE, SCOPE_READONLY, client_config
 
 CHUNK_SIZE = 4 * 1024 * 1024  # 4 Mo -> progression fluide
 
@@ -73,6 +73,24 @@ class _QuietHandler(wsgiref.simple_server.WSGIRequestHandler):
         pass
 
 
+def _flow(scopes):
+    """Flow OAuth basé sur les identifiants disponibles.
+
+    Ceux de l'application par défaut — l'utilisateur n'a alors rien à régler —
+    ou ceux qu'il a déposés s'il préfère son propre projet Google Cloud.
+    PKCE est activé par défaut par google-auth-oauthlib, ce qui est ce qui
+    protège l'échange pour un client de bureau distribué avec le programme.
+    """
+    cfg = client_config()
+    if cfg is None:
+        raise FileNotFoundError(
+            "Aucun identifiant Google disponible : cette version a été compilée "
+            "sans identifiant d'application, et aucun client_secret.json n'a été "
+            "déposé."
+        )
+    return InstalledAppFlow.from_client_config(cfg, scopes)
+
+
 def auth_state():
     with _lock:
         return dict(_state)
@@ -125,13 +143,10 @@ def start_auth(scopes, redirect_uri=None):
     l'utilisateur sur une route de l'application elle-même : c'est alors
     finish_auth() qui termine l'échange.
     """
-    if not CLIENT_SECRET_FILE.exists():
-        raise FileNotFoundError("client_secret.json introuvable à la racine du projet.")
-
     if redirect_uri:
         return _start_auth_remote(scopes, redirect_uri)
 
-    flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET_FILE), scopes)
+    flow = _flow(scopes)
     captured = {}
 
     def callback_app(environ, start_response):
@@ -183,7 +198,7 @@ def _start_auth_remote(scopes, redirect_uri):
             "en dehors de localhost). Voir la section « Mise en ligne » du README."
         )
 
-    flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET_FILE), scopes)
+    flow = _flow(scopes)
     flow.redirect_uri = redirect_uri
     auth_url, state = flow.authorization_url(
         access_type="offline", prompt="consent", include_granted_scopes="true"

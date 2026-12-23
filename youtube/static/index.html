@@ -49,16 +49,28 @@
       <button class="btn btn-primary btn-lg" id="btn-connect">Connecter mon compte YouTube</button>
       <p class="connect-hint" id="connect-hint"></p>
 
-      <!-- Affiché tant que client_secret.json manque : sans lui, le bouton
-           ci-dessus ne peut rien faire. Une étape à la fois, parce qu'une liste
-           de cinq consignes d'un bloc fait abandonner. Les schémas montrent la
-           forme de ce qu'il faut chercher : ce ne sont pas des captures de
-           Google, dont l'apparence change sans prévenir. -->
+      <!-- Échappatoire, pas une étape : presque personne n'en a besoin, mais
+           celui qui atteint la limite partagée des envois doit pouvoir passer
+           sur son propre projet Google sans quitter l'application. -->
+      <p class="connect-alt" id="connect-alt" hidden>
+        <button type="button" class="link-btn" id="btn-own-project">Utiliser mon propre projet Google</button>
+      </p>
+
+      <!-- Replié par défaut : l'application embarque son propre identifiant
+           OAuth, donc se connecter ne demande plus rien. Cet assistant ne sert
+           qu'à celui qui veut son propre projet Google — et à la version
+           compilée sans identifiant embarqué, où il redevient obligatoire.
+           Une étape à la fois, parce qu'une liste de cinq consignes d'un bloc
+           fait abandonner. Les schémas montrent la forme de ce qu'il faut
+           chercher : ce ne sont pas des captures de Google, dont l'apparence
+           change sans prévenir. -->
       <div class="setup" id="setup" hidden>
-        <h3>Autoriser la publication sur votre chaîne</h3>
+        <h3>Utiliser votre propre projet Google</h3>
         <p class="setup-why">
-          Google exige que vous l'autorisiez vous-même. Cinq étapes, une seule
-          fois, environ cinq minutes.
+          Facultatif. L'application sait se connecter sans cela ; son nombre
+          d'envois quotidiens est seulement partagé entre tous ses utilisateurs.
+          Votre propre projet vous en donne un rien qu'à vous. Cinq étapes, une
+          seule fois, environ cinq minutes.
         </p>
 
         <div class="setup-dots" id="setup-dots"></div>

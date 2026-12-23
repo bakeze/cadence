@@ -161,6 +161,12 @@ def _safe_video_path(filename):
 def _friendly_error(exc):
     text = str(exc)
     if "quotaExceeded" in text or "uploadLimitExceeded" in text:
+        if config.auth_mode() == "builtin":
+            return ("Limite d'envois quotidienne atteinte. Elle est partagée "
+                    "entre tous les utilisateurs de l'application et repart à "
+                    "zéro à 9 h (heure de Paris). Pour disposer de votre propre "
+                    "limite, connectez-vous avec votre projet Google Cloud "
+                    "(Réglages → Utiliser mon propre projet Google).")
         return "Quota d'upload YouTube atteint. Réessayez dans 24 h."
     if "invalidPublishAt" in text:
         return "Date de publication refusée : elle doit être dans le futur."
@@ -274,8 +280,13 @@ def get_state():
     scopes = config.scopes_for(settings)
     creds = yt.load_credentials(scopes)
 
+    # `can_connect` répond à « le bouton Connecter peut-il faire quelque chose ? » :
+    # vrai dès que l'application embarque ses propres identifiants, donc sans
+    # rien demander à l'utilisateur. `auth_mode` dit lesquels servent.
     account = {"connected": creds is not None, "channel": None,
                "flow": yt.auth_state(),
+               "auth_mode": config.auth_mode(),
+               "can_connect": config.client_config() is not None,
                "client_secret": config.CLIENT_SECRET_FILE.exists()}
     if creds is not None and settings.get("show_channel_info"):
         account["channel"] = yt.fetch_channel(creds)
@@ -363,6 +374,19 @@ async def auth_client_secret(file: UploadFile = File(...)):
 
     config.CLIENT_SECRET_FILE.write_bytes(raw)
     return {"ok": True}
+
+
+@app.delete("/api/auth/client-secret")
+def auth_client_secret_delete():
+    """Revient aux identifiants de l'application.
+
+    Utile si le projet Google déposé est mal configuré : plutôt que de chercher
+    le fichier dans un dossier caché du profil, on le retire d'ici.
+    """
+    if config.CLIENT_SECRET_FILE.exists():
+        config.CLIENT_SECRET_FILE.unlink()
+    yt.logout()
+    return {"ok": True, "auth_mode": config.auth_mode()}
 
 
 @app.get("/api/auth/status")

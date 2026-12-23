@@ -12,8 +12,11 @@ __pycache__/
 Cadence.exe
 
 # YouTube Automate : identifiants Google et données locales, jamais sur Git.
-# Chaque utilisateur fournit son propre client_secret.json.
+# client_app.json = identifiant OAuth de l'application, injecté à la compilation.
+# client_secret.json = projet Google propre à un utilisateur, s'il en veut un.
+youtube/client_app.json
 youtube/client_secret.json
+youtube/.session_secret
 youtube/token.json
 youtube/settings.json
 youtube/queue_draft.json

@@ -494,9 +494,14 @@ demo/                  vidéo de démonstration + SRT d’exemple
 data/                  projets et exports (créé au lancement)
 ```
 
-`youtube/client_secret.json` n’est pas dans le dépôt : chaque utilisateur crée
-son propre client OAuth dans Google Cloud et dépose le fichier à côté. Sans
-lui, YouTube Automate démarre et le signale dans son interface.
+YouTube Automate embarque son propre identifiant OAuth : l’utilisateur clique
+sur **Connecter**, autorise dans la fenêtre Google, et c’est tout — plus de
+projet Google Cloud à créer. L’identifiant est injecté à la compilation
+(`YTA_CLIENT_ID` / `YTA_CLIENT_SECRET`, `youtube/client_app.json` ou les
+constantes de `youtube/config.py`) et n’est pas dans le dépôt ; voir « Pour qui
+compile l’application » dans `youtube/README.md`. Qui préfère son propre projet
+dépose son `client_secret.json` depuis l’interface : il prend alors le pas sur
+l’identifiant embarqué.
 
 Reconstruire le lanceur après une modification de `launcher.py` :
 

@@ -16,10 +16,38 @@ cd Youtube_Automate
 pip install -r requirements.txt
 ```
 
-### 2. Obtenir votre fichier `client_secret.json`
+### 2. Lancer
 
-C'est la seule étape un peu longue, et elle ne se fait **qu'une fois**. Google exige que
-chacun utilise ses propres identifiants pour publier sur sa chaîne.
+```bash
+python app.py
+```
+
+Le navigateur s'ouvre automatiquement sur <http://127.0.0.1:8787>.
+Pour arrêter : `Ctrl+C` dans le terminal.
+
+> Sous Windows, vous pouvez aussi faire un clic droit sur `start.ps1` →
+> **Exécuter avec PowerShell**.
+
+### 3. Connecter sa chaîne
+
+Cliquez sur **Connecter mon compte YouTube**. Une fenêtre Google s'ouvre, vous
+choisissez votre compte, vous autorisez, elle se referme toute seule. **Il n'y a
+rien à configurer** : l'application est déjà déclarée auprès de Google.
+
+L'application est validée par Google : aucun écran d'avertissement, aucune
+adresse à inscrire quelque part au préalable. Vous n'autorisez que l'envoi de
+vidéos sur **votre** chaîne, et vous pouvez retirer cette autorisation à tout
+moment depuis [votre compte Google](https://myaccount.google.com/permissions).
+
+### 4. (Facultatif) Utiliser votre propre projet Google
+
+Tous les utilisateurs partagent le même identifiant d'application, donc la même
+**limite d'envois quotidienne** fixée par Google. Si vous la rencontrez
+régulièrement, créez votre propre projet : vous disposez alors de votre propre
+limite.
+
+Sous le bouton de connexion, cliquez sur **Utiliser mon propre projet Google** :
+l'assistant déroule les cinq étapes, une par une.
 
 1. Ouvrez [console.cloud.google.com](https://console.cloud.google.com/) et connectez-vous
    avec le compte Google **propriétaire de la chaîne YouTube**.
@@ -34,29 +62,11 @@ chacun utilise ses propres identifiants pour publier sur sa chaîne.
      saisissez votre propre adresse Gmail. ⚠️ Sans cela, la connexion sera refusée.
 5. Menu de gauche → **Identifiants** → **Créer des identifiants** →
    **ID client OAuth** → type d'application : **Application de bureau** → **Créer**.
-6. Cliquez sur **Télécharger le JSON**, renommez le fichier en `client_secret.json`
-   et placez-le **à la racine du dossier du projet**, à côté de `app.py`.
+6. Cliquez sur **Télécharger le JSON** et déposez le fichier dans l'assistant.
 
-### 3. Lancer
-
-```bash
-python app.py
-```
-
-Le navigateur s'ouvre automatiquement sur <http://127.0.0.1:8787>.
-Pour arrêter : `Ctrl+C` dans le terminal.
-
-> Sous Windows, vous pouvez aussi faire un clic droit sur `start.ps1` →
-> **Exécuter avec PowerShell**.
-
-### 4. Connecter sa chaîne
-
-Cliquez sur **Connecter mon compte YouTube**. Une fenêtre Google s'ouvre, vous autorisez,
-elle se referme toute seule. C'est fini — vous n'aurez plus à le refaire.
-
-> Google affichera un avertissement « Cette application n'est pas validée » : c'est normal
-> pour une application personnelle. Cliquez sur **Paramètres avancés** →
-> **Accéder à … (non sécurisé)**.
+Pour revenir à l'identifiant de l'application, supprimez
+`client_secret.json` du dossier du projet, ou utilisez **Réglages →
+Déconnecter** puis le bouton prévu.
 
 ---
 
@@ -107,8 +117,9 @@ Depuis votre poste :
 ssh -L 8787:localhost:8787 utilisateur@mon-serveur
 ```
 
-Puis ouvrez <http://localhost:8787>. Le `client_secret.json` de type
-**Application de bureau** créé à l'étape 2 convient tel quel.
+Puis ouvrez <http://localhost:8787>. L'identifiant embarqué dans l'application
+convient tel quel, comme un `client_secret.json` de type **Application de
+bureau** si vous en avez déposé un.
 
 ### Option B — Exposition publique en HTTPS
 
@@ -163,6 +174,8 @@ WantedBy=multi-user.target
 | `YTA_PASSWORD` | *(vide)* | mot de passe de l'interface ; obligatoire hors localhost |
 | `YTA_PUBLIC_URL` | *(vide)* | adresse publique https, pour le retour OAuth |
 | `YTA_NO_BROWSER` | *(vide)* | n'ouvre pas de navigateur au démarrage |
+| `YTA_CLIENT_ID` | *(vide)* | identifiant OAuth de l'application (voir plus bas) |
+| `YTA_CLIENT_SECRET` | *(vide)* | secret OAuth associé |
 
 > Les vidéos transitent par votre connexion **deux fois** : de votre poste vers le serveur,
 > puis du serveur vers YouTube. Si vos fichiers sont volumineux, déposez-les directement
@@ -174,16 +187,26 @@ WantedBy=multi-user.target
 ## Questions fréquentes
 
 **Google me redemande de me connecter au bout de quelques jours.**
-Tant que votre projet Google est en mode *Test*, l'autorisation expire après 7 jours.
-Recliquez simplement sur **Connecter**. Pour éviter ça, passez le projet en *Production*
-dans l'écran de consentement OAuth.
+Cela n'arrive qu'avec votre propre projet Google laissé en mode *Test* :
+l'autorisation y expire après 7 jours. Recliquez sur **Connecter**, ou passez le
+projet en *Production* dans l'écran de consentement OAuth.
+
+**« Limite d'envois quotidienne atteinte ».**
+Google plafonne le nombre d'envois par projet et par jour. Avec l'identifiant de
+l'application, ce plafond est **partagé entre tous ses utilisateurs** et repart à
+zéro à 9 h (heure de Paris). Pour en avoir un rien qu'à vous, passez sur votre
+propre projet Google (étape 4 du démarrage).
 
 **« Le fichier client_secret.json est absent ».**
-L'étape 2 n'est pas terminée, ou le fichier n'est pas au bon endroit : il doit être
-directement dans le dossier du projet, à côté de `app.py`, avec exactement ce nom.
+Cette version a été compilée sans identifiant d'application : il faut alors passer
+par votre propre projet Google (étape 4). Si vous avez déposé un fichier, il doit
+être directement dans le dossier du projet, à côté de `app.py`, avec exactement ce
+nom.
 
 **« Accès bloqué : cette application n'a pas terminé la procédure de validation ».**
-Votre adresse Gmail n'est pas dans la liste des utilisateurs test (étape 2.4).
+Cela ne concerne que votre propre projet Google : votre adresse Gmail n'est pas
+dans la liste des utilisateurs test (étape 4.4). L'identifiant de l'application,
+lui, est validé par Google et n'affiche pas cet écran.
 
 **Le port 8787 est déjà utilisé.**
 Lancez avec un autre port : `YTA_PORT=8788 python app.py`
@@ -211,8 +234,13 @@ compte.
 
 - **Heures** : vous saisissez l'heure de votre pays ; elle est convertie en UTC pour
   YouTube. Une vidéo réglée sur 08h30 est bien publiée à 08h30 chez vous.
-- **Rien n'est partagé** : tout tourne sur votre machine. `client_secret.json` et
-  `token.json` ne sont jamais envoyés ailleurs et sont exclus de Git.
+- **Rien n'est partagé** : tout tourne sur votre machine. Vos vidéos ne passent
+  que par vous et YouTube ; `token.json` — l'autorisation que Google vous a
+  délivrée — ne quitte jamais votre disque et est exclu de Git.
+- **Ce que l'identifiant embarqué ne donne pas** : il désigne l'application
+  auprès de Google, rien de plus. Il n'ouvre aucun accès à votre chaîne tant que
+  vous n'avez pas autorisé vous-même dans la fenêtre Google, et cette
+  autorisation reste sur votre machine.
 - **Pas de doublon** : une vidéo déjà envoyée est mémorisée dans `uploads_history.json`
   et ne repartira pas une seconde fois.
 
@@ -231,3 +259,33 @@ upload_shorts.py    ancien script en ligne de commande (conservé)
 
 Fichiers créés automatiquement, à ne pas partager : `token.json`, `.session_secret`,
 `settings.json`, `queue_draft.json`.
+
+---
+
+## Pour qui compile l'application
+
+Pour que « Connecter » fonctionne sans rien demander à l'utilisateur,
+l'application doit embarquer **un** identifiant OAuth, créé une seule fois.
+
+1. Dans Google Cloud Console, un projet, **YouTube Data API v3** activée, puis un
+   **ID client OAuth** de type **Application de bureau**.
+2. Écran de consentement : scope `youtube.upload` (plus `youtube.readonly` si
+   vous laissez l'option « afficher ma chaîne »), état **En production** — en
+   mode *Test* l'autorisation de chaque utilisateur expirerait au bout de 7 jours.
+3. `youtube.upload` est un scope **sensible** : l'application doit être validée
+   par Google, sans quoi elle plafonne à 100 utilisateurs et affiche un écran
+   d'avertissement. **C'est fait pour celle-ci.** Un nouvel identifiant
+   repasserait par là : page d'accueil, politique de confidentialité sur un
+   domaine à vous, vidéo de démonstration.
+4. Renseignez l'identifiant, au choix :
+   - `YTA_CLIENT_ID` / `YTA_CLIENT_SECRET` dans l'environnement ;
+   - un fichier `client_app.json` à côté de `config.py` (ignoré par Git) ;
+   - `BUILTIN_CLIENT_ID` / `BUILTIN_CLIENT_SECRET` dans `config.py`.
+
+Le secret d'un client « Application de bureau » n'est pas confidentiel au sens de
+Google : il est distribué avec le programme et n'importe qui peut l'en extraire.
+C'est **PKCE** et le retour sur un port loopback qui protègent l'échange — tous
+deux déjà actifs ici. Ce qui se partage réellement, c'est le **quota d'envois
+quotidien du projet** : il vaut pour tous les utilisateurs à la fois. Au-delà,
+demandez une extension de quota à Google, ou laissez vos utilisateurs passer sur
+leur propre projet.

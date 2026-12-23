@@ -18,6 +18,10 @@ const state = {
   dirty: new Set(),
   // Étape courante de l'assistant d'autorisation Google.
   step: 1,
+  // L'assistant n'est plus une étape obligatoire : il ne s'ouvre que si
+  // l'utilisateur demande à employer son propre projet Google, ou si cette
+  // version n'embarque aucun identifiant.
+  showSetup: false,
 };
 
 /* ------------------------------------------------------------------ utils */
@@ -121,12 +125,19 @@ function renderAccount() {
   $("#connect-card").hidden = connected;
   $("#queue-workspace").hidden = !connected;
 
-  // Sans client_secret.json, se connecter est impossible. Plutôt que de
-  // désactiver le bouton — un clic sans effet, que l'on croit cassé — on
-  // déroule la marche à suivre et on accepte le fichier ici même.
+  // L'application embarque son propre identifiant Google : le bouton suffit.
+  // L'assistant ne se déroule que s'il n'y a rien pour se connecter — version
+  // compilée sans identifiant — ou si l'utilisateur veut son propre projet.
   const setup = $("#setup");
-  setup.hidden = connected || Boolean(state.account.client_secret);
+  const canConnect = state.account.can_connect !== false;
+  setup.hidden = connected || (canConnect && !state.showSetup);
   if (!setup.hidden) showStep(state.step);
+
+  // L'échappatoire ne s'affiche que là où elle a un sens : connecté par
+  // l'identifiant de l'application, et assistant encore replié.
+  $("#connect-alt").hidden = connected || state.showSetup
+    || state.account.auth_mode !== "builtin";
+
   $("#btn-connect").disabled = false;
 }
 
@@ -173,17 +184,21 @@ async function sendClientSecret(file) {
   hint.className = "connect-hint ok";
   hint.textContent = "Autorisation enregistrée. Ouverture de la fenêtre Google…";
   state.account.client_secret = true;
+  state.account.auth_mode = "own";
+  state.showSetup = false;
   $("#setup").hidden = true;
+  $("#connect-alt").hidden = true;
   startAuth();
 }
 
 async function startAuth() {
   const hint = $("#connect-hint");
 
-  // Rien à faire tant que l'autorisation Google n'est pas déclarée : on montre
-  // la marche à suivre plutôt que de laisser le clic sans effet visible.
-  if (!state.account.client_secret) {
+  // Rien à faire tant qu'aucun identifiant n'est disponible : on montre la
+  // marche à suivre plutôt que de laisser le clic sans effet visible.
+  if (state.account.can_connect === false) {
     const setup = $("#setup");
+    state.showSetup = true;
     setup.hidden = false;
     showStep(1);
     hint.className = "connect-hint";
@@ -726,6 +741,15 @@ function init() {
   wireSettings();
 
   $("#btn-connect").addEventListener("click", startAuth);
+
+  $("#btn-own-project").addEventListener("click", () => {
+    state.showSetup = true;
+    const setup = $("#setup");
+    setup.hidden = false;
+    showStep(1);
+    $("#connect-alt").hidden = true;
+    setup.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
 
   // Le fichier d'autorisation s'installe au clic comme au glisser-déposer :
   // c'est le geste que l'utilisateur vient de faire pour le télécharger.

@@ -70,8 +70,18 @@ EDITIONS = {
 }
 
 # Jamais dans l'archive, où qu'ils se trouvent dans l'arborescence.
-EXCLUDED_DIRS = {"__pycache__", ".git", ".venv", "node_modules", ".tmp"}
+EXCLUDED_DIRS = {"__pycache__", ".git", ".venv", "node_modules", ".tmp", "videos"}
 EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".log"}
+
+# Fichiers propres à la machine qui compile. L'archive parcourt le disque, pas
+# Git : sans cette liste, un `token.json` laissé par un essai local partirait
+# chez tous les utilisateurs, qui publieraient alors sur la chaîne du
+# développeur. `client_app.json` n'y est pas : c'est l'identifiant de
+# l'application, et lui doit voyager.
+EXCLUDED_NAMES = {
+    "token.json", "client_secret.json", ".session_secret",
+    "settings.json", "queue_draft.json", "uploads_history.json",
+}
 
 
 def make_payload() -> Path:
@@ -99,6 +109,9 @@ def make_payload() -> Path:
                 if path.suffix.lower() in EXCLUDED_SUFFIXES:
                     continue
                 if EXCLUDED_DIRS & set(path.relative_to(ROOT).parts):
+                    continue
+                if path.name in EXCLUDED_NAMES:
+                    print(f"  (fichier local {path.name} exclu)")
                     continue
                 bundle.write(path, str(path.relative_to(ROOT)).replace("\\", "/"))
                 count += 1
